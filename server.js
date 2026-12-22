@@ -14,11 +14,33 @@ const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
 const DEV_MODE = !BOT_TOKEN && process.env.NODE_ENV !== 'production';
 const MAX_FILE = 20 * 1024 * 1024; // ліміт Bot API getFile
+const UA = 'STIKR/1.0 (telegram mini app)';
 
 fs.mkdirSync(path.join(DATA_DIR, 'files'), { recursive: true });
 const DB_PATH = path.join(DATA_DIR, 'db.json');
-let db = { tracks: [] };
-try { db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8')); } catch {}
+let db = { tracks: [], playlists: [], notes: [], wishlist: [] };
+try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_PATH, 'utf8')) }; } catch {}
+db.tracks ||= []; db.playlists ||= []; db.notes ||= []; db.wishlist ||= [];
+
+// Сумісність зі старими треками на Render: додаємо нові поля з дефолтами.
+function normalizeTrack(t) {
+  t.plays ??= 0; t.duration ??= 0; t.addedAt ??= Date.now();
+  t.favourite ??= false; t.demo ??= false;
+  t.energy ??= estimateEnergy(t); t.mood ??= moodOf(t.energy);
+  t.playEvents ??= []; t.lastPlayedAt ??= null;
+  t.lyrics ??= null; t.translations ??= {};
+  t.coverRemote ??= null; t.album ??= ''; t.genre ??= '';
+  t.enrichedAt ??= null;
+  return t;
+}
+function estimateEnergy(t) {
+  const s = `${t.artist} ${t.title}`.toLowerCase();
+  let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 100;
+  return 25 + (h % 65); // 25..89, детермінована оцінка, правиться вручну
+}
+function moodOf(e) { return e < 40 ? 'спокійний' : e < 65 ? 'теплий' : e < 82 ? 'драйвовий' : 'вибуховий'; }
+db.tracks.forEach(normalizeTrack);
+
 function saveDb() {
   const tmp = DB_PATH + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
@@ -44,15 +66,21 @@ async function downloadTelegramFile(fileId, destPath) {
   return f.file_path;
 }
 
+function splitArtistTitle(title, artist) {
+  const bad = !artist || /невідомий|unknown/i.test(artist);
+  const m = /^(.+?)\s*[—–-]\s*(.+)$/.exec(title || '');
+  if (m && (bad || title.includes(' — ') || title.includes(' – '))) {
+    return { artist: m[1].trim(), title: m[2].trim() };
+  }
+  return { title, artist };
+}
 function parseTitleArtist(audio, fileName) {
   let title = audio?.title || '';
   let artist = audio?.performer || '';
-  const base = (fileName || '').replace(/\.[a-z0-9]+$/i, '');
-  if (!title && base.includes(' - ')) {
-    const [a, ...rest] = base.split(' - ');
-    artist = artist || a.trim(); title = rest.join(' - ').trim();
-  }
-  return { title: title || base || 'Без назви', artist: artist || 'Невідомий артист' };
+  const base = (fileName || '').replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' ');
+  if (!title) title = base;
+  const s = splitArtistTitle(title, artist);
+  return { title: s.title || 'Без назви', artist: s.artist || 'Невідомий артист' };
 }
 
 async function handleMessage(msg) {
@@ -97,11 +125,14 @@ async function handleMessage(msg) {
       } catch { cover = null; }
     }
     const { title, artist } = parseTitleArtist(msg.audio, audio.file_name);
-    db.tracks.push({
+    const track = normalizeTrack({
       id, userId, title, artist, file: rel, cover,
       duration: msg.audio?.duration || 0, plays: 0, addedAt: Date.now(),
     });
+    db.tracks.push(track);
     saveDb();
+    // Smart import: обкладинка + караоке з відкритих джерел, у фоні.
+    enrichTrack(track).then(() => saveDb()).catch(e => console.error('enrich', e.message));
     const kb = PUBLIC_URL.startsWith('https://')
       ? { inline_keyboard: [[{ text: 'Слухати в STIKR', web_app: { url: PUBLIC_URL } }]] } : undefined;
     await tg('sendMessage', { chat_id: chatId, text: `Додав у колекцію: ${artist} — ${title}`, reply_markup: kb });
@@ -111,7 +142,7 @@ async function handleMessage(msg) {
   }
 }
 
-// ---------- Polling (якщо не налаштовано webhook) ----------
+// ---------- Polling ----------
 async function poll() {
   let offset = 0;
   console.log('Bot polling started');
@@ -129,7 +160,153 @@ async function poll() {
   }
 }
 
-// ---------- Валідація initData Mini App ----------
+// ---------- Smart import: відкриті джерела ----------
+const norm = s => (s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^a-z0-9а-яёіїєґ ]/gi, ' ').replace(/\s+/g, ' ').trim();
+function confident(a, b) {
+  const x = norm(a), y = norm(b);
+  if (!x || !y) return false;
+  return x === y || x.startsWith(y) || y.startsWith(x);
+}
+async function fetchJson(url, ms = 9000) {
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/json' }, signal: ctl.signal });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; } finally { clearTimeout(to); }
+}
+
+async function coverFromMusicBrainz(artist, title) {
+  const q = encodeURIComponent(`recording:"${title}" AND artist:"${artist}"`);
+  const j = await fetchJson(`https://musicbrainz.org/ws/2/recording/?query=${q}&fmt=json&limit=5`);
+  for (const rec of j?.recordings || []) {
+    const recArtist = rec['artist-credit']?.[0]?.name || '';
+    if (!confident(rec.title, title) || !confident(recArtist, artist)) continue;
+    for (const rel of rec.releases || []) {
+      const ca = await fetchJson(`https://coverartarchive.org/release/${rel.id}`, 7000);
+      const img = ca?.images?.find(i => i.front) || ca?.images?.[0];
+      const url = img?.thumbnails?.['500'] || img?.thumbnails?.large || img?.image;
+      if (url) return { cover: url, album: rel.title || '' };
+    }
+  }
+  return null;
+}
+async function coverFromItunes(artist, title) {
+  const term = encodeURIComponent(`${artist} ${title}`);
+  const j = await fetchJson(`https://itunes.apple.com/search?term=${term}&entity=song&limit=8`);
+  for (const r of j?.results || []) {
+    if (confident(r.trackName, title) && confident(r.artistName, artist) && r.artworkUrl100) {
+      return { cover: r.artworkUrl100.replace('100x100', '600x600'), album: r.collectionName || '', genre: r.primaryGenreName || '' };
+    }
+  }
+  return null;
+}
+async function coverFromDeezer(artist, title) {
+  const q = encodeURIComponent(`artist:"${artist}" track:"${title}"`);
+  const j = await fetchJson(`https://api.deezer.com/search?q=${q}&limit=8`);
+  for (const r of j?.data || []) {
+    if (confident(r.title, title) && confident(r.artist?.name, artist)) {
+      const url = r.album?.cover_xl || r.album?.cover_big || r.album?.cover_medium;
+      if (url) return { cover: url, album: r.album?.title || '' };
+    }
+  }
+  return null;
+}
+async function lyricsFromLrclib(artist, title, duration) {
+  const variants = [title, title.replace(/\(.*?\)|\[.*?\]/g, '').trim()].filter(Boolean);
+  for (const v of [...new Set(variants)]) {
+    const p = new URLSearchParams({ artist_name: artist, track_name: v });
+    if (duration) p.set('duration', String(Math.round(duration)));
+    let j = await fetchJson(`https://lrclib.net/api/get?${p}`);
+    if (!j?.syncedLyrics && !j?.plainLyrics) {
+      const s = await fetchJson(`https://lrclib.net/api/search?${new URLSearchParams({ artist_name: artist, track_name: v })}`);
+      j = (Array.isArray(s) ? s : []).find(x =>
+        confident(x.trackName, title) && confident(x.artistName, artist) && (x.syncedLyrics || x.plainLyrics));
+    }
+    if (j && (j.syncedLyrics || j.plainLyrics)) {
+      return { synced: j.syncedLyrics || '', plain: j.plainLyrics || '', source: 'LRCLIB' };
+    }
+  }
+  return null;
+}
+
+async function enrichTrack(t, force = false) {
+  const s = splitArtistTitle(t.title, t.artist);
+  t.title = s.title; t.artist = s.artist || t.artist;
+  const found = { cover: false, lyrics: false };
+  if (force || (!t.cover && !t.coverRemote)) {
+    const c = await coverFromMusicBrainz(t.artist, t.title)
+      || await coverFromItunes(t.artist, t.title)
+      || await coverFromDeezer(t.artist, t.title);
+    if (c) {
+      t.coverRemote = c.cover; found.cover = true;
+      if (c.album) t.album = c.album;
+      if (c.genre) t.genre = c.genre;
+    }
+  } else found.cover = true;
+  if (force || !t.lyrics) {
+    const l = await lyricsFromLrclib(t.artist, t.title, t.duration);
+    if (l) { t.lyrics = l; t.translations = {}; found.lyrics = true; }
+  } else found.lyrics = true;
+  t.enrichedAt = Date.now();
+  return found;
+}
+
+function parseSynced(synced) {
+  const lines = [];
+  for (const raw of (synced || '').split('\n')) {
+    const m = /\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/.exec(raw);
+    if (m) lines.push({ t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() });
+  }
+  return lines.sort((a, b) => a.t - b.t);
+}
+async function translateLines(texts, lang) {
+  const out = new Array(texts.length).fill('');
+  let i = 0;
+  async function worker() {
+    while (i < texts.length) {
+      const idx = i++;
+      const text = texts[idx];
+      if (!text) continue;
+      const p = new URLSearchParams({ q: text.slice(0, 480), langpair: `autodetect|${lang}` });
+      const j = await fetchJson(`https://api.mymemory.translated.net/get?${p}`, 12000);
+      let tr = j?.responseData?.translatedText || '';
+      if (/MYMEMORY WARNING/i.test(tr)) tr = '';
+      if (!tr) { // запасний безкоштовний перекладач, коли MyMemory вперся в денний ліміт
+        const g = await fetchJson(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(text.slice(0, 480))}`, 12000);
+        tr = Array.isArray(g?.[0]) ? g[0].map(seg => seg?.[0] || '').join('') : '';
+      }
+      out[idx] = tr;
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  return out;
+}
+
+// ---------- Рекомендації: тільки назва + артист ----------
+async function recommendations(userId) {
+  const mine = db.tracks.filter(t => t.userId === userId);
+  const have = new Set(mine.map(t => norm(t.artist) + '|' + norm(t.title)));
+  const artists = [...new Set(mine.map(t => t.artist).filter(a => a && !/невідомий|unknown/i.test(a)))].slice(0, 5);
+  const out = [], seen = new Set();
+  for (const artist of artists) {
+    const term = encodeURIComponent(artist);
+    const j = await fetchJson(`https://itunes.apple.com/search?term=${term}&entity=song&limit=25`);
+    for (const r of j?.results || []) {
+      if (!r.trackName || !r.artistName) continue;
+      const key = norm(r.artistName) + '|' + norm(r.trackName);
+      if (have.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      out.push({ title: r.trackName, artist: r.artistName, album: r.collectionName || '', because: artist });
+      if (out.length >= 24) return out;
+    }
+  }
+  return out;
+}
+
+// ---------- Валідація initData ----------
 function validateInitData(initData) {
   if (DEV_MODE) return { id: 1, first_name: 'Dev' };
   if (!initData || !BOT_TOKEN) return null;
@@ -146,7 +323,6 @@ function validateInitData(initData) {
   try { return JSON.parse(params.get('user') || 'null'); } catch { return null; }
 }
 
-// Підписані посилання на аудіо/обкладинку (щоб <audio> не потребував заголовків)
 const SIGN_KEY = BOT_TOKEN || 'dev-only-key';
 function signUrl(kind, trackId) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -159,6 +335,19 @@ function checkSig(kind, trackId, exp, sig) {
   return sig.length === calc.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(calc));
 }
 
+function publicTrack(t) {
+  return {
+    id: t.id, title: t.title, artist: t.artist, duration: t.duration, plays: t.plays,
+    addedAt: t.addedAt, favourite: !!t.favourite, demo: !!t.demo,
+    energy: t.energy, mood: t.mood, album: t.album || '', genre: t.genre || '',
+    lastPlayedAt: t.lastPlayedAt, playEvents: (t.playEvents || []).slice(-400),
+    lyrics: t.lyrics, translations: t.translations || {},
+    audioUrl: signUrl('audio', t.id),
+    coverUrl: t.cover ? signUrl('cover', t.id) : (t.coverRemote || null),
+  };
+}
+const ownTrack = (id, userId) => db.tracks.find(t => t.id === id && t.userId === userId);
+
 // ---------- HTTP ----------
 const MIME = { '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.wav': 'audio/wav', '.flac': 'audio/flac', '.opus': 'audio/opus', '.jpg': 'image/jpeg' };
 function sendJson(res, code, obj) {
@@ -169,7 +358,7 @@ function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
     req.on('data', c => { data += c; if (data.length > 1e6) req.destroy(); });
-    req.on('end', () => resolve(data));
+    req.on('end', () => { try { resolve(data ? JSON.parse(data) : {}); } catch { resolve({}); } });
     req.on('error', reject);
   });
 }
@@ -195,53 +384,164 @@ function serveFile(req, res, filePath, contentType) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  const p = url.pathname;
   try {
-    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, bot: !!BOT_TOKEN, tracks: db.tracks.length });
+    if (p === '/health') return sendJson(res, 200, { ok: true, bot: !!BOT_TOKEN, tracks: db.tracks.length });
 
-    if (url.pathname === '/webhook' && req.method === 'POST') {
+    if (p === '/webhook' && req.method === 'POST') {
       if (WEBHOOK_SECRET && req.headers['x-telegram-bot-api-secret-token'] !== WEBHOOK_SECRET) {
         return sendJson(res, 403, { ok: false });
       }
-      const update = JSON.parse(await readBody(req) || '{}');
+      const update = await readBody(req);
       if (update.message) handleMessage(update.message).catch(e => console.error(e));
       return sendJson(res, 200, { ok: true });
     }
 
-    if (url.pathname === '/api/tracks' && req.method === 'GET') {
+    if (p.startsWith('/api/') && !/^\/api\/(audio|cover)\//.test(p)) {
       const user = validateInitData(req.headers['x-init-data'] || '');
       if (!user) return sendJson(res, 401, { error: 'unauthorized' });
-      const tracks = db.tracks.filter(t => t.userId === user.id)
-        .sort((a, b) => b.addedAt - a.addedAt)
-        .map(t => ({
-          id: t.id, title: t.title, artist: t.artist, duration: t.duration, plays: t.plays,
-          audioUrl: signUrl('audio', t.id),
-          coverUrl: t.cover ? signUrl('cover', t.id) : null,
-        }));
-      return sendJson(res, 200, { user: { id: user.id, name: user.first_name || '' }, tracks });
+      const uid = user.id;
+
+      if ((p === '/api/state' || p === '/api/tracks') && req.method === 'GET') {
+        const tracks = db.tracks.filter(t => t.userId === uid)
+          .sort((a, b) => b.addedAt - a.addedAt).map(publicTrack);
+        return sendJson(res, 200, {
+          user: { id: uid, name: user.first_name || '' },
+          tracks,
+          playlists: db.playlists.filter(x => x.userId === uid),
+          notes: db.notes.filter(x => x.userId === uid),
+          wishlist: db.wishlist.filter(x => x.userId === uid),
+        });
+      }
+
+      let m;
+      if ((m = /^\/api\/tracks\/([\w-]+)\/play$/.exec(p)) && req.method === 'POST') {
+        const t = ownTrack(m[1], uid);
+        if (!t) return sendJson(res, 404, { error: 'not found' });
+        t.plays += 1;
+        t.lastPlayedAt = Date.now();
+        t.playEvents = [...(t.playEvents || []), Date.now()].slice(-400);
+        saveDb();
+        return sendJson(res, 200, { plays: t.plays, lastPlayedAt: t.lastPlayedAt });
+      }
+
+      if ((m = /^\/api\/tracks\/([\w-]+)\/enrich$/.exec(p)) && req.method === 'POST') {
+        const t = ownTrack(m[1], uid);
+        if (!t) return sendJson(res, 404, { error: 'not found' });
+        const found = await enrichTrack(t, true);
+        saveDb();
+        return sendJson(res, 200, { found, track: publicTrack(t) });
+      }
+
+      if ((m = /^\/api\/tracks\/([\w-]+)\/translate$/.exec(p)) && req.method === 'POST') {
+        const t = ownTrack(m[1], uid);
+        if (!t) return sendJson(res, 404, { error: 'not found' });
+        const { lang } = await readBody(req);
+        if (!['uk', 'ru', 'es'].includes(lang)) return sendJson(res, 400, { error: 'bad lang' });
+        if (t.translations?.[lang]?.some(Boolean)) return sendJson(res, 200, { lang, lines: t.translations[lang], cached: true });
+        const lines = parseSynced(t.lyrics?.synced);
+        const texts = lines.length ? lines.map(l => l.text) : (t.lyrics?.plain || '').split('\n');
+        if (!texts.some(Boolean)) return sendJson(res, 404, { error: 'no lyrics' });
+        const translated = await translateLines(texts.slice(0, 120), lang);
+        if (!translated.some(Boolean)) return sendJson(res, 502, { error: 'translate unavailable' });
+        t.translations = { ...(t.translations || {}), [lang]: translated };
+        saveDb();
+        return sendJson(res, 200, { lang, lines: translated, cached: false });
+      }
+
+      if ((m = /^\/api\/tracks\/([\w-]+)$/.exec(p)) && req.method === 'PATCH') {
+        const t = ownTrack(m[1], uid);
+        if (!t) return sendJson(res, 404, { error: 'not found' });
+        const b = await readBody(req);
+        if (typeof b.title === 'string' && b.title.trim()) t.title = b.title.trim().slice(0, 200);
+        if (typeof b.artist === 'string' && b.artist.trim()) t.artist = b.artist.trim().slice(0, 200);
+        if (typeof b.favourite === 'boolean') t.favourite = b.favourite;
+        if (typeof b.demo === 'boolean') t.demo = b.demo;
+        if (Number.isFinite(b.energy)) { t.energy = Math.max(0, Math.min(100, Math.round(b.energy))); t.mood = moodOf(t.energy); }
+        if (Number.isFinite(b.duration) && b.duration > 0) t.duration = Math.round(b.duration);
+        saveDb();
+        return sendJson(res, 200, { track: publicTrack(t) });
+      }
+
+      if ((m = /^\/api\/tracks\/([\w-]+)$/.exec(p)) && req.method === 'DELETE') {
+        const i = db.tracks.findIndex(x => x.id === m[1] && x.userId === uid);
+        if (i < 0) return sendJson(res, 404, { error: 'not found' });
+        const [t] = db.tracks.splice(i, 1);
+        db.notes = db.notes.filter(n => n.trackId !== t.id);
+        db.playlists.forEach(pl => { pl.trackIds = pl.trackIds.filter(id => id !== t.id); });
+        saveDb();
+        for (const f of [t.file, t.cover]) if (f) fs.rm(path.join(DATA_DIR, f), { force: true }, () => {});
+        return sendJson(res, 200, { ok: true });
+      }
+
+      // Плейлисти
+      if (p === '/api/playlists' && req.method === 'POST') {
+        const b = await readBody(req);
+        const pl = { id: crypto.randomUUID(), userId: uid, name: String(b.name || 'Плейлист').slice(0, 80), trackIds: [], createdAt: Date.now() };
+        db.playlists.push(pl); saveDb();
+        return sendJson(res, 200, { playlist: pl });
+      }
+      if ((m = /^\/api\/playlists\/([\w-]+)$/.exec(p)) && (req.method === 'PATCH' || req.method === 'DELETE')) {
+        const pl = db.playlists.find(x => x.id === m[1] && x.userId === uid);
+        if (!pl) return sendJson(res, 404, { error: 'not found' });
+        if (req.method === 'DELETE') {
+          db.playlists = db.playlists.filter(x => x !== pl); saveDb();
+          return sendJson(res, 200, { ok: true });
+        }
+        const b = await readBody(req);
+        if (typeof b.name === 'string' && b.name.trim()) pl.name = b.name.trim().slice(0, 80);
+        if (Array.isArray(b.trackIds)) {
+          pl.trackIds = b.trackIds.filter(id => ownTrack(id, uid));
+        }
+        saveDb();
+        return sendJson(res, 200, { playlist: pl });
+      }
+
+      // Нотатки музиканта
+      if (p === '/api/notes' && req.method === 'POST') {
+        const b = await readBody(req);
+        if (!ownTrack(b.trackId, uid)) return sendJson(res, 404, { error: 'track not found' });
+        const note = { id: crypto.randomUUID(), userId: uid, trackId: b.trackId, at: Math.max(0, Number(b.at) || 0), text: String(b.text || '').slice(0, 500), createdAt: Date.now() };
+        db.notes.push(note); saveDb();
+        return sendJson(res, 200, { note });
+      }
+      if ((m = /^\/api\/notes\/([\w-]+)$/.exec(p)) && (req.method === 'PATCH' || req.method === 'DELETE')) {
+        const n = db.notes.find(x => x.id === m[1] && x.userId === uid);
+        if (!n) return sendJson(res, 404, { error: 'not found' });
+        if (req.method === 'DELETE') {
+          db.notes = db.notes.filter(x => x !== n); saveDb();
+          return sendJson(res, 200, { ok: true });
+        }
+        const b = await readBody(req);
+        if (typeof b.text === 'string') n.text = b.text.slice(0, 500);
+        if (Number.isFinite(b.at)) n.at = Math.max(0, b.at);
+        saveDb();
+        return sendJson(res, 200, { note: n });
+      }
+
+      // Вішліст рекомендацій
+      if (p === '/api/wishlist' && req.method === 'POST') {
+        const b = await readBody(req);
+        const item = { id: crypto.randomUUID(), userId: uid, title: String(b.title || '').slice(0, 200), artist: String(b.artist || '').slice(0, 200), addedAt: Date.now() };
+        if (!db.wishlist.some(w => w.userId === uid && norm(w.title) === norm(item.title) && norm(w.artist) === norm(item.artist))) {
+          db.wishlist.push(item); saveDb();
+        }
+        return sendJson(res, 200, { item });
+      }
+      if ((m = /^\/api\/wishlist\/([\w-]+)$/.exec(p)) && req.method === 'DELETE') {
+        db.wishlist = db.wishlist.filter(w => !(w.id === m[1] && w.userId === uid));
+        saveDb();
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (p === '/api/recommendations' && req.method === 'GET') {
+        return sendJson(res, 200, { items: await recommendations(uid) });
+      }
+
+      return sendJson(res, 404, { error: 'not found' });
     }
 
-    const playMatch = /^\/api\/tracks\/([\w-]+)\/play$/.exec(url.pathname);
-    if (playMatch && req.method === 'POST') {
-      const user = validateInitData(req.headers['x-init-data'] || '');
-      if (!user) return sendJson(res, 401, { error: 'unauthorized' });
-      const t = db.tracks.find(x => x.id === playMatch[1] && x.userId === user.id);
-      if (!t) return sendJson(res, 404, { error: 'not found' });
-      t.plays += 1; saveDb();
-      return sendJson(res, 200, { plays: t.plays });
-    }
-
-    const delMatch = /^\/api\/tracks\/([\w-]+)$/.exec(url.pathname);
-    if (delMatch && req.method === 'DELETE') {
-      const user = validateInitData(req.headers['x-init-data'] || '');
-      if (!user) return sendJson(res, 401, { error: 'unauthorized' });
-      const i = db.tracks.findIndex(x => x.id === delMatch[1] && x.userId === user.id);
-      if (i < 0) return sendJson(res, 404, { error: 'not found' });
-      const [t] = db.tracks.splice(i, 1); saveDb();
-      for (const f of [t.file, t.cover]) if (f) fs.rm(path.join(DATA_DIR, f), { force: true }, () => {});
-      return sendJson(res, 200, { ok: true });
-    }
-
-    const fileMatch = /^\/api\/(audio|cover)\/([\w-]+)$/.exec(url.pathname);
+    const fileMatch = /^\/api\/(audio|cover)\/([\w-]+)$/.exec(p);
     if (fileMatch && req.method === 'GET') {
       const [, kind, id] = fileMatch;
       if (!checkSig(kind, id, url.searchParams.get('exp'), url.searchParams.get('sig'))) {
@@ -256,13 +556,13 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Статика Mini App
-    const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    const file = p === '/' ? 'index.html' : p.slice(1);
     const full = path.join(ROOT, 'public', file);
     if (!full.startsWith(path.join(ROOT, 'public')) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
       return sendJson(res, 404, { error: 'not found' });
     }
     const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
-    res.writeHead(200, { 'content-type': types[path.extname(full)] || 'application/octet-stream' });
+    res.writeHead(200, { 'content-type': types[path.extname(full)] || 'application/octet-stream', 'cache-control': 'no-cache' });
     fs.createReadStream(full).pipe(res);
   } catch (e) {
     console.error(e);

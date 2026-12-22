@@ -6,45 +6,52 @@
 <title>STIKR</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root{--lime:#c6ff4a;--lime2:#9be815;--bg:#0b0b0b;--muted:#a7a7a7;--gold:#ffd94a}
+  :root{--lime:#c6ff4a;--lime2:#9be815;--bg:#0b0b0b;--card:#161616;--muted:#a7a7a7;--gold:#ffd94a;--line:#2a2a2a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,system-ui,'Segoe UI',Roboto,sans-serif}
-  body{padding:calc(10px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));overflow-x:hidden}
+  body{padding:calc(10px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom));overflow-x:hidden}
   body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
-  main{position:relative;z-index:1;max-width:520px;margin:0 auto}
-  /* Шапка як стріт-постер */
+  main{position:relative;z-index:1;max-width:540px;margin:0 auto}
   .top{display:flex;justify-content:space-between;align-items:flex-start}
-  h1{font-size:64px;line-height:.9;font-weight:900;letter-spacing:-2.5px;margin:2px 0 0;text-transform:uppercase}
+  h1{font-size:60px;line-height:.9;font-weight:900;letter-spacing:-2.5px;margin:2px 0 0;text-transform:uppercase}
   h1 span{color:var(--lime)}
+  h2{font-size:34px;font-weight:900;letter-spacing:-1px;margin:18px 0 4px;text-transform:uppercase}
+  h3{font-size:17px;font-weight:900;margin:24px 0 10px;text-transform:uppercase;letter-spacing:.4px}
   .hand{font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:var(--lime);font-size:16px;transform:rotate(-2deg);margin:6px 0 0 4px}
-  .hand svg{vertical-align:-3px;margin-left:4px}
-  .smiley{width:64px;height:64px;flex:none;transform:rotate(9deg);margin-top:2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
-  /* Фольговий пак / прогрес колекції */
-  .pack{margin:20px 0 6px;border:1.5px solid #2c2c2c;border-radius:18px;padding:14px 16px;position:relative;overflow:hidden;
-    background:linear-gradient(115deg,#171717 0%,#101010 45%,#1b1f12 75%,#111 100%)}
+  .smiley{width:62px;height:62px;flex:none;transform:rotate(9deg);margin-top:2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.5}
+  .pack{margin:18px 0 6px;border:1.5px solid #2c2c2c;border-radius:18px;padding:14px 16px;position:relative;overflow:hidden;
+    background:linear-gradient(115deg,#171717,#101010 45%,#1b1f12 75%,#111)}
   .pack::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(198,255,74,.13) 50%,transparent 65%);
-    transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
+    transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
   @keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
-  .pack b{font-size:15px;letter-spacing:.4px;text-transform:uppercase}
-  .pack .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .pack b{font-size:15px;text-transform:uppercase;letter-spacing:.4px}
   .bar{height:9px;background:#262626;border-radius:99px;margin-top:12px;overflow:hidden}
   .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:99px;transition:width .6s}
-  .pack .nums{display:flex;justify-content:space-between;color:var(--lime);font-weight:800;font-size:13px;margin-top:8px}
-  /* Стіна наліпок */
-  .wall{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;margin-top:26px}
+  .nums{display:flex;justify-content:space-between;color:var(--lime);font-weight:800;font-size:13px;margin-top:8px}
+  .tools{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+  .tools input[type=search]{flex:1;min-width:150px;background:#181818;border:1.5px solid var(--line);color:#fff;
+    border-radius:99px;padding:11px 16px;font-size:15px;outline:none}
+  .tools select{background:#181818;border:1.5px solid var(--line);color:#fff;border-radius:99px;padding:10px 12px;font-size:14px}
+  .chip{background:#181818;border:1.5px solid var(--line);color:#ddd;border-radius:99px;padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer}
+  .chip.on{background:var(--lime);color:#000;border-color:var(--lime)}
+  .btn{background:var(--lime);color:#000;border:0;border-radius:99px;padding:12px 20px;font-size:15px;font-weight:900;cursor:pointer}
+  .btn.ghost{background:#1c1c1c;color:#fff;border:1.5px solid var(--line)}
+  .btn.small{padding:8px 14px;font-size:13.5px}
+  .wall{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;margin-top:24px}
   .sticker{cursor:pointer;position:relative}
   .sticker:nth-child(odd){transform:rotate(-1.6deg)}
   .sticker:nth-child(even){transform:rotate(1.3deg) translateY(14px)}
   .diecut{background:#f4f4f0;padding:7px;border-radius:20px 24px 19px 25px/24px 19px 25px 20px;
     box-shadow:0 14px 30px rgba(0,0,0,.6);position:relative}
   .cover{aspect-ratio:1;border-radius:14px 18px 13px 19px/18px 13px 19px 14px;overflow:hidden;position:relative;
-    display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:rgba(255,255,255,.92)}
+    display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:900;color:rgba(255,255,255,.92)}
   .cover img{width:100%;height:100%;object-fit:cover;display:block}
-  .contour{position:absolute;inset:-5px;pointer-events:none;animation:breath 3.4s ease-in-out infinite}
+  .contour{position:absolute;inset:-5px;pointer-events:none;animation:breath 3.4s ease-in-out infinite;width:calc(100% + 10px);height:calc(100% + 10px)}
   .contour path{fill:none;stroke-linecap:round}
-  @keyframes breath{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.018) rotate(.4deg)}}
-  .lvl0 .contour path{stroke:#8a8a8a;stroke-width:2;stroke-dasharray:1 0;opacity:.8}
+  @keyframes breath{0%,100%{transform:scale(1)}50%{transform:scale(1.018) rotate(.4deg)}}
+  .lvl0 .contour path{stroke:#8a8a8a;stroke-width:2;opacity:.8}
   .lvl0 .cover{filter:saturate(.55) brightness(.92)}
   .lvl1 .contour path{stroke:var(--lime);stroke-width:3.5}
   .lvl2 .contour path{stroke:var(--lime);stroke-width:3.5}
@@ -56,46 +63,139 @@
   .badge{position:absolute;top:-9px;right:-4px;z-index:3;background:#000;color:var(--lime);font-size:11px;font-weight:900;
     letter-spacing:.6px;padding:4px 10px;border-radius:99px;transform:rotate(4deg);border:1.5px solid var(--lime)}
   .lvl4 .badge{background:linear-gradient(90deg,var(--gold),var(--lime));color:#000;border-color:#000}
-  .title{font-weight:900;font-size:17px;margin:12px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+  .favMark{position:absolute;left:-4px;top:-9px;z-index:3;background:#000;border:1.5px solid var(--lime);border-radius:99px;
+    width:26px;height:26px;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg)}
+  .title{font-weight:900;font-size:16.5px;margin:12px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .artist{color:var(--muted);font-size:13.5px;margin:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .plays{color:var(--lime);font-size:12.5px;margin:5px 2px 0;font-weight:800}
   .plays .dim{color:#6f6f6f;font-weight:600}
   .slot{border:2px dashed #333;border-radius:20px;aspect-ratio:.86;display:flex;flex-direction:column;gap:8px;
     align-items:center;justify-content:center;color:#666;font-size:13px;text-align:center;padding:14px;transform:rotate(1deg)}
   .slot b{color:#999;font-size:15px}
-  .empty{text-align:center;color:var(--muted);padding:54px 22px;line-height:1.65}
+  .empty{text-align:center;color:var(--muted);padding:50px 22px;line-height:1.65}
   .empty b{color:#fff;font-size:22px;font-weight:900}
   .hint{color:#777;font-size:13px;text-align:center;margin-top:34px}
   .hint b{color:var(--lime)}
-  /* Плеєр: один екран, нічого не ховається */
-  #player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;overflow:hidden;
-    padding:calc(10px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom))}
+  .row{display:flex;align-items:center;gap:13px;background:var(--card);border:1.5px solid #222;border-radius:18px;
+    padding:11px 13px;margin:10px 0;cursor:pointer}
+  .row .thumb{width:54px;height:54px;flex:none;border-radius:12px;overflow:hidden;background:#222;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;position:relative}
+  .row .thumb img{width:100%;height:100%;object-fit:cover}
+  .row .grow{flex:1;min-width:0}
+  .row .t{font-weight:850;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .a{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .row .meta{color:var(--lime);font-size:12px;font-weight:800;margin-top:3px}
+  .iconBtn{background:#1e1e1e;border:1.5px solid var(--line);color:#fff;border-radius:99px;width:40px;height:40px;flex:none;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px}
+  .rank{font-size:26px;font-weight:900;color:var(--lime);width:34px;text-align:center;flex:none;transform:rotate(-3deg)}
+  .poster{background:linear-gradient(160deg,#191919,#0e0e0e);border:1.5px solid #2c2c2c;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+  .poster::before{content:"";position:absolute;top:-8px;left:38%;width:110px;height:26px;background:rgba(198,255,74,.55);
+    transform:rotate(-3deg);border-radius:2px}
+  .poster .big{font-size:40px;font-weight:900;letter-spacing:-1.5px;text-transform:uppercase;line-height:.95}
+  .poster .big span{color:var(--lime)}
+  .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .stat{background:var(--card);border:1.5px solid #232323;border-radius:18px;padding:15px}
+  .stat .v{font-size:30px;font-weight:900;color:var(--lime);letter-spacing:-1px}
+  .stat .k{color:var(--muted);font-size:12.5px;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+  .seg{display:flex;background:#181818;border:1.5px solid var(--line);border-radius:99px;padding:4px;gap:4px;margin:14px 0}
+  .seg button{flex:1;background:none;border:0;color:#bbb;border-radius:99px;padding:10px;font-weight:850;font-size:14px;cursor:pointer}
+  .seg button.on{background:var(--lime);color:#000}
+  .menuList button{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);
+    border:1.5px solid #232323;color:#fff;border-radius:16px;padding:16px;margin:9px 0;font-size:15.5px;font-weight:750;cursor:pointer;text-align:left}
+  .menuList small{color:var(--muted);font-weight:600}
+  input[type=range]{width:100%;accent-color:var(--lime);height:34px}
+  .field{width:100%;background:#181818;border:1.5px solid var(--line);color:#fff;border-radius:14px;padding:13px 15px;font-size:15.5px;margin:7px 0;outline:none}
+  label.lbl{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:800}
+  /* Нижня навігація + мініплеєр */
+  #mini{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;max-width:516px;margin:0 auto;
+    background:rgba(24,24,24,.96);border:1.5px solid #2e2e2e;border-radius:20px;padding:9px 12px;display:none;align-items:center;gap:12px;
+    box-shadow:0 16px 40px rgba(0,0,0,.6);cursor:pointer}
+  #mini.show{display:flex}
+  #mini .thumb{width:48px;height:48px;border-radius:11px;overflow:hidden;flex:none;background:#222;display:flex;align-items:center;justify-content:center;font-weight:900;position:relative}
+  #mini .thumb img{width:100%;height:100%;object-fit:cover}
+  #mini .peel{position:absolute;top:0;right:0;width:15px;height:15px;background:linear-gradient(225deg,var(--bg) 49%,#f4f4f0 52%,#cfcfc8);border-bottom-left-radius:7px}
+  #mini .grow{flex:1;min-width:0}
+  #mini .t{font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mini .a{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #miniPlay{width:48px;height:48px;border-radius:50%;background:var(--lime);border:0;color:#000;flex:none;
+    display:flex;align-items:center;justify-content:center;cursor:pointer}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(13,13,13,.97);border-top:1.5px solid #242424;
+    padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
+  nav button{background:none;border:0;color:#8b8b8b;font-size:12px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 10px}
+  nav button.on{color:var(--lime)}
+  /* Плеєр */
+  #player{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;overflow:hidden;
+    padding:calc(10px + env(safe-area-inset-top)) 22px calc(14px + env(safe-area-inset-bottom))}
   #player.open{display:flex}
-  #player::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+  #glow{position:absolute;inset:-20%;pointer-events:none;opacity:.55;filter:blur(70px);transition:background 1s}
+  #player.playing #glow{animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.38;transform:scale(1)}50%{opacity:.66;transform:scale(1.07)}}
   .pTop{display:flex;justify-content:space-between;align-items:center;position:relative}
-  #close{background:#1d1d1d;color:#fff;border:1px solid #2e2e2e;border-radius:99px;width:42px;height:42px;cursor:pointer;
-    display:flex;align-items:center;justify-content:center}
+  .roundBtn{background:#1d1d1d;color:#fff;border:1px solid #2e2e2e;border-radius:99px;width:42px;height:42px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:17px}
   .now{font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:var(--lime);font-size:16px;transform:rotate(-2deg)}
-  #pWrap{width:min(66vw,300px);margin:16px auto 4px;position:relative;transform:rotate(-1.4deg)}
+  #pWrap{width:min(60vw,272px);margin:12px auto 2px;position:relative;transform:rotate(-1.4deg)}
   #pCover{aspect-ratio:1;border-radius:16px 20px 15px 21px/20px 15px 21px 16px;overflow:hidden;position:relative;
-    display:flex;align-items:center;justify-content:center;font-size:104px;font-weight:900}
+    display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900}
   #pCover img{width:100%;height:100%;object-fit:cover;display:block}
-  #pTitle{font-size:29px;font-weight:900;text-align:center;margin:14px 0 0;letter-spacing:-.5px;line-height:1.12;
+  #pTitle{font-size:27px;font-weight:900;text-align:center;margin:12px 0 0;letter-spacing:-.5px;line-height:1.12;position:relative;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #pArtist{color:var(--muted);text-align:center;font-size:16.5px;margin:5px 0 0}
-  #pPlays{color:var(--lime);text-align:center;font-weight:800;font-size:13.5px;margin-top:8px}
-  .lvlbar{height:6px;background:#262626;border-radius:99px;margin:10px 6px 0;overflow:hidden}
+  #pArtist{color:#c9c9c9;text-align:center;font-size:16px;margin:5px 0 0;position:relative}
+  #pPlays{color:var(--lime);text-align:center;font-weight:800;font-size:13px;margin-top:7px;position:relative}
+  .lvlbar{height:6px;background:#262626;border-radius:99px;margin:9px 6px 0;overflow:hidden;position:relative}
   .lvlbar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:99px}
-  #wave{display:flex;align-items:center;gap:3px;height:52px;margin:18px 2px 2px;cursor:pointer;touch-action:none;position:relative}
+  #lyr3{text-align:center;margin:12px 4px 0;min-height:66px;position:relative;cursor:pointer}
+  #lyr3 .l{color:#777;font-size:15px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lyr3 .l.cur{color:#fff;font-size:19px;font-weight:900}
+  #lyr3 .tr{color:var(--lime);font-size:13.5px}
+  #wave{display:flex;align-items:center;gap:3px;height:48px;margin:12px 2px 2px;cursor:pointer;touch-action:none;position:relative}
   #wave i{flex:1;background:#3a3a3a;border-radius:3px;min-height:6px;pointer-events:none}
   #wave i.on{background:var(--lime)}
-  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-  .controls{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:14px;position:relative}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;position:relative}
+  .controls{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:10px;position:relative}
   .controls button{background:none;border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px}
-  #playBtn{width:76px;height:76px;border-radius:50%;background:var(--lime);color:#000;box-shadow:0 10px 28px rgba(198,255,74,.28)}
-  #delBtn{margin:16px auto 0;background:none;border:1px solid #2e2e2e;color:#888;border-radius:99px;padding:8px 18px;cursor:pointer;font-size:13.5px;position:relative}
-  @media (prefers-reduced-motion:reduce){.contour,.pack::after{animation:none}}
+  #playBtn{width:72px;height:72px;border-radius:50%;background:var(--lime);color:#000;box-shadow:0 10px 28px rgba(198,255,74,.28)}
+  .pActions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;position:relative}
+  /* Караоке */
+  #karaoke{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;
+    padding:calc(10px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom))}
+  #karaoke.open{display:flex}
+  .kTop{display:flex;align-items:center;gap:12px;padding:0 18px}
+  .kTop .grow{flex:1;min-width:0}
+  .kTop .t{font-weight:900;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kTop .a{color:var(--muted);font-size:13px}
+  #kScroll{flex:1;overflow-y:auto;padding:26px 24px 40vh;scrollbar-width:none}
+  #kScroll::-webkit-scrollbar{display:none}
+  .kLine{font-size:23px;font-weight:850;line-height:1.32;color:#5f5f5f;padding:9px 0;cursor:pointer;transition:color .25s}
+  .kLine.cur{color:var(--lime)}
+  .kLine .tr{display:block;font-size:15px;font-weight:650;color:#9a9a9a;margin-top:3px}
+  .kLine.cur .tr{color:#e8ffc4}
+  #kJump{position:absolute;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:2;display:none}
+  .kBottom{display:flex;align-items:center;justify-content:center;gap:26px;padding:8px 18px 0}
+  .kBottom button{background:none;border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #kPlay{width:60px;height:60px;border-radius:50%;background:var(--lime)}
+  /* Шторка / модалка */
+  #sheetWrap{position:fixed;inset:0;z-index:40;display:none}
+  #sheetWrap.open{display:block}
+  #sheetBg{position:absolute;inset:0;background:rgba(0,0,0,.66)}
+  #sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:#141414;border-top:1.5px solid #2c2c2c;
+    border-radius:26px 26px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+  #sheet .grab{width:46px;height:5px;border-radius:99px;background:#3a3a3a;margin:2px auto 14px}
+  #sheet h3{margin-top:4px}
+  .sheetBtn{display:flex;width:100%;justify-content:space-between;align-items:center;background:#1b1b1b;border:1.5px solid #262626;
+    color:#fff;border-radius:15px;padding:15px;margin:8px 0;font-size:15.5px;font-weight:750;cursor:pointer;text-align:left}
+  .sheetBtn.danger{color:#ff7a7a}
+  .sheetBtn small{color:var(--muted)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;
+    background:#f4f4f0;color:#000;font-weight:850;font-size:14px;border-radius:99px;padding:11px 19px;box-shadow:0 14px 34px rgba(0,0,0,.55);
+    display:none;max-width:88vw;text-align:center}
+  .driveBtn{width:100%;padding:26px;font-size:21px;font-weight:900;border-radius:22px;margin:10px 0;cursor:pointer;
+    background:#1b1b1b;color:#fff;border:2px solid #2e2e2e}
+  .driveBtn.main{background:var(--lime);color:#000;border-color:var(--lime)}
+  .widgetPrev{background:#1a1a1a;border:1.5px solid #2c2c2c;border-radius:24px;padding:16px;margin:12px 0}
+  .lockPrev{background:linear-gradient(170deg,#232323,#0d0d0d);border-radius:34px;padding:26px 20px;margin:12px 0;text-align:center;border:1.5px solid #2c2c2c}
+  .lockPrev .clock{font-size:56px;font-weight:900;letter-spacing:-2px}
+  @media (prefers-reduced-motion:reduce){.contour,.pack::after,#player.playing #glow{animation:none}}
 </style>
 </head>
 <body>
@@ -104,230 +204,1119 @@
     <stop offset="0" stop-color="#ffd94a"/><stop offset=".5" stop-color="#c6ff4a"/><stop offset="1" stop-color="#ffb84a"/>
   </linearGradient>
 </defs></svg>
-<main>
-  <div class="top">
-    <div>
-      <h1>STIKR<span>.</span></h1>
-      <div class="hand">свіжі наліпки щодня
-        <svg width="26" height="14" viewBox="0 0 26 14"><path d="M1 3 C8 10, 16 11, 23 7 M18 3 L24 7 L19 12" fill="none" stroke="#c6ff4a" stroke-width="2.4" stroke-linecap="round"/></svg>
-      </div>
-    </div>
-    <svg class="smiley" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#c6ff4a" stroke="#f4f4f0" stroke-width="7"/>
-      <circle cx="36" cy="42" r="5.5" fill="#0b0b0b"/><circle cx="64" cy="42" r="5.5" fill="#0b0b0b"/>
-      <path d="M30 60 Q50 78 70 60" fill="none" stroke="#0b0b0b" stroke-width="6" stroke-linecap="round"/></svg>
-  </div>
+<main id="app"></main>
 
-  <div class="pack">
-    <b>Колекція наліпок</b>
-    <div class="sub">Слухай трек 10 / 25 / 50 / 100 разів — контур прокачується до фольги</div>
-    <div class="bar"><i id="packBar" style="width:0%"></i></div>
-    <div class="nums"><span id="packCount">0 треків</span><span id="packFoil">0 LEGENDARY</span></div>
-  </div>
-
-  <div id="list" class="wall"></div>
-  <div id="empty" class="empty" style="display:none">
-    <b>Колекція порожня</b><br>
-    Перешли трек боту з будь-якого чату чи каналу —<br>він зʼявиться тут наліпкою.
-  </div>
-  <div class="hint" id="hint" style="display:none">Тисни на наліпку — <b>трек відкриється на весь екран</b></div>
-</main>
+<div id="mini" onclick="openPlayerUI()">
+  <div class="thumb" id="miniThumb"></div>
+  <div class="grow"><div class="t" id="miniTitle"></div><div class="a" id="miniArtist"></div></div>
+  <button id="miniPlay" onclick="event.stopPropagation();togglePlay()"></button>
+</div>
+<nav id="nav"></nav>
 
 <div id="player">
+  <div id="glow"></div>
   <div class="pTop">
-    <button id="close" aria-label="Закрити">
+    <button class="roundBtn" onclick="closePlayerUI()" aria-label="Закрити">
       <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 9 L12 17 L20 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <div class="now">зараз крутиться
-      <svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px"><path d="M12 20s-7-4.6-9.3-9C1.2 7.9 3.2 4.5 6.6 4.5c2 0 3.4 1.1 5.4 3.2 2-2.1 3.4-3.2 5.4-3.2 3.4 0 5.4 3.4 3.9 6.5C19 15.4 12 20 12 20z" fill="none" stroke="#c6ff4a" stroke-width="2"/></svg>
-    </div>
-    <div style="width:42px"></div>
+    <div class="now" id="nowLabel"></div>
+    <button class="roundBtn" onclick="trackMenu(currentId())" aria-label="Меню треку">
+      <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="19" cy="12" r="2" fill="#fff"/></svg>
+    </button>
   </div>
   <div id="pWrap">
     <div class="diecut"><div id="pCover"></div></div>
-    <svg class="contour" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <path d="M14 4 C34 1, 66 2, 86 5 C96 7, 98 16, 97 34 C98 58, 97 80, 93 91 C90 97, 78 98, 58 97 C36 98, 16 97, 8 93 C2 89, 3 74, 3 52 C2 30, 4 12, 14 4 Z"/>
-      <path class="p2" d="M16 8 C36 5, 64 6, 84 9 C92 11, 94 19, 93 36 C94 58, 93 78, 89 87 C86 92, 76 93, 58 92 C38 93, 20 92, 12 89 C7 85, 7 72, 7 52 C6 32, 8 15, 16 8 Z" style="display:none"/>
-    </svg>
+    <div id="pContour"></div>
     <div class="badge" id="pBadge" style="display:none"></div>
   </div>
   <div id="pTitle"></div>
   <div id="pArtist"></div>
   <div id="pPlays"></div>
   <div class="lvlbar"><i id="lvlBar" style="width:0%"></i></div>
+  <div id="lyr3" onclick="openKaraoke()"></div>
   <div id="wave"></div>
   <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
   <div class="controls">
-    <button id="prev" aria-label="Попередній">
+    <button onclick="step(-1)" aria-label="Попередній">
       <svg width="34" height="34" viewBox="0 0 24 24"><path d="M6 5v14M19 5 L9 12 L19 19 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
     </button>
-    <button id="playBtn" aria-label="Грати"></button>
-    <button id="next" aria-label="Наступний">
+    <button id="playBtn" onclick="togglePlay()" aria-label="Грати"></button>
+    <button onclick="step(1)" aria-label="Наступний">
       <svg width="34" height="34" viewBox="0 0 24 24"><path d="M18 5v14M5 5 L15 12 L5 19 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
     </button>
   </div>
-  <button id="delBtn">Видалити трек</button>
+  <div class="pActions">
+    <button class="chip" id="karaokeBtn" onclick="openKaraoke()"></button>
+    <button class="chip" id="hideLyrBtn" onclick="toggleLyrics()"></button>
+    <button class="chip" id="favBtn" onclick="toggleFav(currentId())"></button>
+    <button class="chip" id="shuffleBtn" onclick="toggleShuffle()"></button>
+    <button class="chip" id="repeatBtn" onclick="toggleRepeat()"></button>
+  </div>
 </div>
-<audio id="audio" preload="metadata"></audio>
+
+<div id="karaoke">
+  <div class="kTop">
+    <button class="roundBtn" onclick="closeKaraoke()" aria-label="Закрити">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 9 L12 17 L20 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="grow"><div class="t" id="kTitle"></div><div class="a" id="kArtist"></div></div>
+    <select id="kLang" onchange="setKaraokeLang(this.value)" style="background:#181818;border:1.5px solid var(--line);color:#fff;border-radius:99px;padding:9px 11px">
+      <option value="">Без перекладу</option><option value="uk">Українська</option>
+      <option value="ru">Русский</option><option value="es">Español</option>
+    </select>
+  </div>
+  <div id="kScroll"></div>
+  <button id="kJump" class="btn small" onclick="jumpToCurrent()"></button>
+  <div class="kBottom">
+    <button onclick="step(-1)"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M6 5v14M19 5 L9 12 L19 19 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <button id="kPlay" onclick="togglePlay()"></button>
+    <button onclick="step(1)"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M18 5v14M5 5 L15 12 L5 19 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  </div>
+</div>
+
+<div id="sheetWrap"><div id="sheetBg" onclick="closeSheet()"></div><div id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<audio id="audioA" preload="metadata"></audio>
+<audio id="audioB" preload="metadata"></audio>
 
 <script>
 const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
 const initData = tg?.initData || '';
 const $ = id => document.getElementById(id);
-let tracks = [], current = -1, countedFor = null;
-const audio = $('audio');
-const PLAY = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20 Z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg>';
-const PAUSE = '<svg width="28" height="28" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.6" fill="#000"/><rect x="14" y="4" width="5" height="16" rx="1.6" fill="#000"/></svg>';
-$('playBtn').innerHTML = PLAY;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 
-function level(plays){ return plays>=100?4 : plays>=50?3 : plays>=25?2 : plays>=10?1 : 0; }
-const NEXT = [10,25,50,100,100];
-function levelName(plays){
-  const l = level(plays);
-  if(l===4) return 'LEGENDARY · '+plays+' прослуховувань';
-  const names=['олівець','маркер','подвійний контур','RARE'];
-  return plays+' прослуховувань · '+names[l]+' · ще '+(NEXT[l]-plays)+' до наступного рівня';
+/* ---------- Локалізація ---------- */
+const I18N = {
+  uk:{collection:'Колекція',playlists:'Плейлисти',chart:'Чарт',more:'Ще',fresh:'свіжі наліпки щодня',pack:'Колекція наліпок',
+    packSub:'Слухай трек 10 / 25 / 50 / 100 разів — контур прокачується до фольги',tracks:'треків',track:'трек',
+    search:'Пошук треку чи артиста',fav:'Улюблене',all:'Всі',empty:'Колекція порожня',
+    emptySub:'Перешли трек боту з будь-якого чату чи каналу — він зʼявиться тут наліпкою.',
+    hint:'Тисни на наліпку — трек відкриється на весь екран',slot:'місце для нової наліпки',slotSub:'перешли ще трек боту',
+    plays:'прослуховувань',now:'зараз крутиться',karaoke:'Караоке',hideText:'Сховати текст',showText:'Показати текст',
+    toCurrent:'До поточного рядка',noLyrics:'Тексту поки немає. Спробуй «Підтягнути обкладинку й текст» у меню треку.',
+    newPlaylist:'Новий плейлист',smart:'Розумні плейлисти',myPlaylists:'Мої плейлисти',play:'Грати',
+    weekly:'Тиждень',monthly:'Місяць',allTime:'Весь час',myChart:'Мій чарт',shareCard:'Поділитись карткою',
+    wrapped:'Wrapped',recs:'Варто додати',promo:'Просування',promoSub:'Тут може бути платне просування артиста. Поки порожньо.',
+    wishlist:'Вішліст',addWish:'У вішліст',because:'бо слухаєш',modes:'Режими',sleep:'Сон',workout:'Тренування',drive:'Дорога',
+    musician:'Режим музиканта',artists:'Артисти',settings:'Налаштування',language:'Мова',dj:'DJ-перехід',
+    widget:'Віджет і lock screen',together:'Слухати разом',preview:'перегляд',energy:'Енергія',calm:'спокійно',driving:'драйвово'},
+  en:{collection:'Collection',playlists:'Playlists',chart:'Chart',more:'More',fresh:'fresh stickers daily',pack:'Sticker collection',
+    packSub:'Play a track 10 / 25 / 50 / 100 times — the outline levels up to foil',tracks:'tracks',track:'track',
+    search:'Search track or artist',fav:'Favourites',all:'All',empty:'Collection is empty',
+    emptySub:'Forward a track to the bot from any chat or channel — it appears here as a sticker.',
+    hint:'Tap a sticker — the track opens full screen',slot:'spot for a new sticker',slotSub:'forward another track to the bot',
+    plays:'plays',now:'now spinning',karaoke:'Karaoke',hideText:'Hide lyrics',showText:'Show lyrics',
+    toCurrent:'To current line',noLyrics:'No lyrics yet. Try refetching cover and lyrics in the track menu.',
+    newPlaylist:'New playlist',smart:'Smart playlists',myPlaylists:'My playlists',play:'Play',
+    weekly:'Week',monthly:'Month',allTime:'All time',myChart:'My chart',shareCard:'Share card',
+    wrapped:'Wrapped',recs:'Worth adding',promo:'Promotion',promoSub:'Paid artist promotion can live here. Empty for now.',
+    wishlist:'Wishlist',addWish:'To wishlist',because:'because you play',modes:'Modes',sleep:'Sleep',workout:'Workout',drive:'Drive',
+    musician:'Musician mode',artists:'Artists',settings:'Settings',language:'Language',dj:'DJ crossfade',
+    widget:'Widget and lock screen',together:'Listen together',preview:'preview',energy:'Energy',calm:'calm',driving:'driving'},
+  ru:{collection:'Коллекция',playlists:'Плейлисты',chart:'Чарт',more:'Ещё',fresh:'свежие наклейки каждый день',pack:'Коллекция наклеек',
+    packSub:'Слушай трек 10 / 25 / 50 / 100 раз — контур прокачивается до фольги',tracks:'треков',track:'трек',
+    search:'Поиск трека или артиста',fav:'Любимое',all:'Все',empty:'Коллекция пуста',
+    emptySub:'Перешли трек боту из любого чата или канала — он появится здесь наклейкой.',
+    hint:'Нажми на наклейку — трек откроется на весь экран',slot:'место для новой наклейки',slotSub:'перешли ещё трек боту',
+    plays:'прослушиваний',now:'сейчас крутится',karaoke:'Караоке',hideText:'Скрыть текст',showText:'Показать текст',
+    toCurrent:'К текущей строке',noLyrics:'Текста пока нет. Попробуй подтянуть обложку и текст в меню трека.',
+    newPlaylist:'Новый плейлист',smart:'Умные плейлисты',myPlaylists:'Мои плейлисты',play:'Играть',
+    weekly:'Неделя',monthly:'Месяц',allTime:'Всё время',myChart:'Мой чарт',shareCard:'Поделиться карточкой',
+    wrapped:'Wrapped',recs:'Стоит добавить',promo:'Продвижение',promoSub:'Здесь может быть платное продвижение артиста. Пока пусто.',
+    wishlist:'Вишлист',addWish:'В вишлист',because:'потому что слушаешь',modes:'Режимы',sleep:'Сон',workout:'Тренировка',drive:'Дорога',
+    musician:'Режим музыканта',artists:'Артисты',settings:'Настройки',language:'Язык',dj:'DJ-переход',
+    widget:'Виджет и lock screen',together:'Слушать вместе',preview:'предпросмотр',energy:'Энергия',calm:'спокойно',driving:'драйвово'},
+  es:{collection:'Colección',playlists:'Listas',chart:'Lista',more:'Más',fresh:'pegatinas nuevas cada día',pack:'Colección de pegatinas',
+    packSub:'Escucha una canción 10 / 25 / 50 / 100 veces: el contorno sube hasta el foil',tracks:'canciones',track:'canción',
+    search:'Buscar canción o artista',fav:'Favoritos',all:'Todo',empty:'La colección está vacía',
+    emptySub:'Reenvía una canción al bot desde cualquier chat o canal y aparecerá aquí como pegatina.',
+    hint:'Toca una pegatina y la canción se abre a pantalla completa',slot:'sitio para una pegatina nueva',slotSub:'reenvía otra canción al bot',
+    plays:'reproducciones',now:'sonando ahora',karaoke:'Karaoke',hideText:'Ocultar letra',showText:'Mostrar letra',
+    toCurrent:'A la línea actual',noLyrics:'Aún no hay letra. Prueba a buscar portada y letra en el menú.',
+    newPlaylist:'Nueva lista',smart:'Listas inteligentes',myPlaylists:'Mis listas',play:'Reproducir',
+    weekly:'Semana',monthly:'Mes',allTime:'Todo el tiempo',myChart:'Mi lista',shareCard:'Compartir tarjeta',
+    wrapped:'Wrapped',recs:'Vale la pena añadir',promo:'Promoción',promoSub:'Aquí puede ir promoción pagada de artistas. Vacío por ahora.',
+    wishlist:'Lista de deseos',addWish:'A deseos',because:'porque escuchas',modes:'Modos',sleep:'Dormir',workout:'Entrenamiento',drive:'Conducir',
+    musician:'Modo músico',artists:'Artistas',settings:'Ajustes',language:'Idioma',dj:'Crossfade DJ',
+    widget:'Widget y pantalla de bloqueo',together:'Escuchar juntos',preview:'vista previa',energy:'Energía',calm:'calma',driving:'energía'}
+};
+let lang = localStorage.getItem('stikr-lang') || 'uk';
+const T = k => (I18N[lang] && I18N[lang][k]) || I18N.uk[k] || k;
+
+/* ---------- Стан ---------- */
+let tracks = [], playlists = [], notes = [], wishlist = [];
+let tab = 'collection', chartPeriod = 'weekly';
+let queue = [], qIndex = -1, shuffle = false, repeat = false;
+let lyricsVisible = true, karaokeLang = localStorage.getItem('stikr-karaoke-lang') || '';
+let djOn = localStorage.getItem('stikr-dj') === '1';
+let djSecs = Number(localStorage.getItem('stikr-dj-secs') || 6);
+let sleepTimer = null, sleepEnds = 0;
+let recsCache = null;
+const byId = id => tracks.find(t => t.id === id);
+const currentId = () => queue[qIndex] || null;
+const currentTrack = () => byId(currentId());
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'x-init-data': initData, 'content-type': 'application/json', ...(opts.headers || {}) } });
+  if (!r.ok) throw new Error(path + ' ' + r.status);
+  return r.json();
 }
-function hue(str){ let h=0; for(const c of str) h=(h*31+c.charCodeAt(0))%360; return h; }
-function coverHTML(t){
-  if(t.coverUrl) return `<img src="${t.coverUrl}" alt="">`;
-  const h=hue(t.artist+t.title);
-  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 20% 15%,hsl(${h},75%,42%),hsl(${(h+80)%360},80%,16%) 70%)">${escapeHtml((t.title[0]||'S').toUpperCase())}</div>`;
+async function load() {
+  try {
+    const d = await api('/api/state');
+    tracks = d.tracks; playlists = d.playlists; notes = d.notes; wishlist = d.wishlist;
+  } catch {
+    $('app').innerHTML = `<div class="empty"><b>Не вдалося завантажити</b><br>Відкрий STIKR кнопкою в боті.</div>`;
+    return;
+  }
+  render();
 }
-function contourSVG(l){
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', 2600);
+  tg?.HapticFeedback?.impactOccurred('light');
+}
+
+/* ---------- Рівні наліпок ---------- */
+const level = p => p >= 100 ? 4 : p >= 50 ? 3 : p >= 25 ? 2 : p >= 10 ? 1 : 0;
+const NEXT = [10, 25, 50, 100, 100];
+function levelName(t) {
+  const l = level(t.plays);
+  if (l === 4) return 'LEGENDARY · ' + t.plays + ' ' + T('plays');
+  const names = ['олівець', 'маркер', 'подвійний контур', 'RARE'];
+  return t.plays + ' ' + T('plays') + ' · ' + names[l] + ' · ще ' + (NEXT[l] - t.plays) + ' до наступного рівня';
+}
+function hue(str) { let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function coverHTML(t) {
+  if (t.coverUrl) return `<img src="${esc(t.coverUrl)}" alt="" loading="lazy">`;
+  const h = hue(t.artist + t.title);
+  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 20% 15%,hsl(${h},75%,42%),hsl(${(h+80)%360},80%,16%) 70%)">${esc((t.title[0] || 'S').toUpperCase())}</div>`;
+}
+function contourSVG(l) {
   return `<svg class="contour" viewBox="0 0 100 100" preserveAspectRatio="none">
     <path d="M14 4 C34 1, 66 2, 86 5 C96 7, 98 16, 97 34 C98 58, 97 80, 93 91 C90 97, 78 98, 58 97 C36 98, 16 97, 8 93 C2 89, 3 74, 3 52 C2 30, 4 12, 14 4 Z"/>
-    ${l>=2?'<path class="p2" d="M16 8 C36 5, 64 6, 84 9 C92 11, 94 19, 93 36 C94 58, 93 78, 89 87 C86 92, 76 93, 58 92 C38 93, 20 92, 12 89 C7 85, 7 72, 7 52 C6 32, 8 15, 16 8 Z"/>':''}
+    ${l >= 2 ? '<path class="p2" d="M16 8 C36 5, 64 6, 84 9 C92 11, 94 19, 93 36 C94 58, 93 78, 89 87 C86 92, 76 93, 58 92 C38 93, 20 92, 12 89 C7 85, 7 72, 7 52 C6 32, 8 15, 16 8 Z"/>' : ''}
   </svg>`;
 }
-function doodleSVG(l){
-  if(l<2) return '';
+function doodleSVG(l) {
+  if (l < 2) return '';
   const smiley = `<svg class="doodle" style="right:-10px;bottom:-12px;width:44px;height:44px;transform:rotate(10deg)" viewBox="0 0 100 100">
     <circle cx="50" cy="50" r="43" fill="#c6ff4a" stroke="#f4f4f0" stroke-width="8"/>
     <circle cx="36" cy="42" r="6" fill="#0b0b0b"/><circle cx="64" cy="42" r="6" fill="#0b0b0b"/>
     <path d="M30 60 Q50 78 70 60" fill="none" stroke="#0b0b0b" stroke-width="7" stroke-linecap="round"/></svg>`;
-  const stars = l>=3 ? `<svg class="doodle" style="left:-8px;top:-12px;width:52px;height:30px" viewBox="0 0 60 34">
-    <path d="M12 2 L15 11 L24 11 L17 17 L19 26 L12 20 L5 26 L7 17 L0 11 L9 11 Z" fill="${l===4?'#ffd94a':'#c6ff4a'}"/>
+  const stars = l >= 3 ? `<svg class="doodle" style="left:-8px;top:-12px;width:52px;height:30px" viewBox="0 0 60 34">
+    <path d="M12 2 L15 11 L24 11 L17 17 L19 26 L12 20 L5 26 L7 17 L0 11 L9 11 Z" fill="${l === 4 ? '#ffd94a' : '#c6ff4a'}"/>
     <path d="M42 8 L44.5 15 L52 15 L46 19.5 L48 27 L42 22.5 L36 27 L38 19.5 L32 15 L39.5 15 Z" fill="#f4f4f0"/></svg>` : '';
-  const crown = l===4 ? `<svg class="doodle" style="left:50%;top:-24px;width:46px;height:30px;transform:translateX(-50%) rotate(-4deg)" viewBox="0 0 60 36">
+  const crown = l === 4 ? `<svg class="doodle" style="left:50%;top:-24px;width:46px;height:30px;transform:translateX(-50%) rotate(-4deg)" viewBox="0 0 60 36">
     <path d="M4 30 L8 10 L20 22 L30 6 L40 22 L52 10 L56 30 Z" fill="#ffd94a" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"/></svg>` : '';
   return smiley + stars + crown;
 }
-function fmt(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const heartSVG = (filled, size = 15) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9.3-9C1.2 7.9 3.2 4.5 6.6 4.5c2 0 3.4 1.1 5.4 3.2 2-2.1 3.4-3.2 5.4-3.2 3.4 0 5.4 3.4 3.9 6.5C19 15.4 12 20 12 20z" fill="${filled ? '#c6ff4a' : 'none'}" stroke="#c6ff4a" stroke-width="2"/></svg>`;
+const PLAY_SVG = c => `<svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const PAUSE_SVG = c => `<svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.6" fill="${c}"/><rect x="14" y="4" width="5" height="16" rx="1.6" fill="${c}"/></svg>`;
+const smileySVG = `<svg class="smiley" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#c6ff4a" stroke="#f4f4f0" stroke-width="7"/>
+  <circle cx="36" cy="42" r="5.5" fill="#0b0b0b"/><circle cx="64" cy="42" r="5.5" fill="#0b0b0b"/>
+  <path d="M30 60 Q50 78 70 60" fill="none" stroke="#0b0b0b" stroke-width="6" stroke-linecap="round"/></svg>`;
+const arrowSVG = `<svg width="26" height="14" viewBox="0 0 26 14" style="vertical-align:-3px;margin-left:4px"><path d="M1 3 C8 10, 16 11, 23 7 M18 3 L24 7 L19 12" fill="none" stroke="#c6ff4a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 
-async function load(){
-  const r = await fetch('/api/tracks', {headers:{'x-init-data':initData}});
-  if(!r.ok){ $('empty').style.display='block'; $('empty').innerHTML='<b>Не вдалося завантажити</b><br>Відкрий STIKR кнопкою в боті.'; return; }
-  const data = await r.json();
-  tracks = data.tracks;
-  render();
+/* ---------- Навігація ---------- */
+const NAV_ICONS = {
+  collection: '<svg width="23" height="23" viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="3" transform="rotate(-6 9 9)" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="10" y="10" width="11" height="11" rx="3" transform="rotate(5 15 15)" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+  playlists: '<svg width="23" height="23" viewBox="0 0 24 24"><path d="M4 6h13M4 12h13M4 18h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 15 L22 18.5 L16 22 Z" fill="currentColor"/></svg>',
+  chart: '<svg width="23" height="23" viewBox="0 0 24 24"><path d="M4 20 V12 M10 20 V5 M16 20 V9 M22 20 H2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
+  more: '<svg width="23" height="23" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg>'
+};
+function renderNav() {
+  $('nav').innerHTML = ['collection', 'playlists', 'chart', 'more'].map(k =>
+    `<button class="${tab === k ? 'on' : ''}" onclick="goTab('${k}')">${NAV_ICONS[k]}${T(k)}</button>`).join('');
 }
-function render(){
-  $('empty').style.display = tracks.length ? 'none' : 'block';
-  $('hint').style.display = tracks.length ? 'block' : 'none';
-  const foil = tracks.filter(t=>level(t.plays)===4).length;
-  $('packCount').textContent = tracks.length + (tracks.length===1?' трек':' треків');
-  $('packFoil').textContent = foil + ' LEGENDARY';
-  $('packBar').style.width = (tracks.length ? Math.round(foil/tracks.length*100) : 0) + '%';
-  const cards = tracks.map((t,i)=>{
-    const l = level(t.plays);
-    return `<div class="sticker lvl${l}" onclick="openPlayer(${i})">
-      <div class="diecut"><div class="cover">${coverHTML(t)}</div>${contourSVG(l)}${doodleSVG(l)}
-      ${l>=3?`<div class="badge">${l===4?'LEGENDARY':'RARE'}</div>`:''}</div>
-      <div class="title">${escapeHtml(t.title)}</div>
-      <div class="artist">${escapeHtml(t.artist)}</div>
-      <div class="plays">${t.plays} прослуховувань <span class="dim">· ${l===4?'фольга':t.plays+'/'+NEXT[l]}</span></div>
-    </div>`;
-  }).join('');
-  const slot = tracks.length ? `<div class="slot"><b>місце для нової наліпки</b>перешли ще трек боту</div>` : '';
-  $('list').innerHTML = cards + slot;
+function goTab(k) { tab = k; render(); window.scrollTo(0, 0); }
+function render() {
+  renderNav();
+  const views = { collection: viewCollection, playlists: viewPlaylists, chart: viewChart, more: viewMore };
+  $('app').innerHTML = views[tab]();
+  if (tab === 'more' && recsCache === null) loadRecs();
+}
+function headerHTML() {
+  return `<div class="top"><div><h1>STIKR<span>.</span></h1>
+    <div class="hand">${T('fresh')}${arrowSVG}</div></div>${smileySVG}</div>`;
+}
+
+/* ---------- Колекція ---------- */
+let searchQ = '', sortMode = 'new', favOnly = false;
+function visibleTracks() {
+  let list = tracks.filter(t => !favOnly || t.favourite);
+  if (searchQ) {
+    const q = searchQ.toLowerCase();
+    list = list.filter(t => (t.title + ' ' + t.artist).toLowerCase().includes(q));
+  }
+  const sorts = {
+    new: (a, b) => b.addedAt - a.addedAt,
+    plays: (a, b) => b.plays - a.plays,
+    title: (a, b) => a.title.localeCompare(b.title),
+    artist: (a, b) => a.artist.localeCompare(b.artist),
+    energy: (a, b) => (b.energy || 0) - (a.energy || 0)
+  };
+  return [...list].sort(sorts[sortMode] || sorts.new);
+}
+function stickerCard(t) {
+  const l = level(t.plays);
+  return `<div class="sticker lvl${l}" onclick="playFromList('${t.id}')">
+    <div class="diecut"><div class="cover">${coverHTML(t)}</div>${contourSVG(l)}${doodleSVG(l)}
+    ${l >= 3 ? `<div class="badge">${l === 4 ? 'LEGENDARY' : 'RARE'}</div>` : ''}
+    ${t.favourite ? `<div class="favMark">${heartSVG(true, 14)}</div>` : ''}
+    ${t.demo ? `<div class="badge" style="left:-4px;right:auto;transform:rotate(-4deg)">DEMO</div>` : ''}</div>
+    <div class="title">${esc(t.title)}</div>
+    <div class="artist">${esc(t.artist)}</div>
+    <div class="plays">${t.plays} ${T('plays')} <span class="dim">· ${l === 4 ? 'фольга' : t.plays + '/' + NEXT[l]}</span></div>
+  </div>`;
+}
+function viewCollection() {
+  const foil = tracks.filter(t => level(t.plays) === 4).length;
+  const list = visibleTracks();
+  return `${headerHTML()}
+  <div class="pack"><b>${T('pack')}</b>
+    <div class="sub">${T('packSub')}</div>
+    <div class="bar"><i style="width:${tracks.length ? Math.round(foil / tracks.length * 100) : 0}%"></i></div>
+    <div class="nums"><span>${tracks.length} ${tracks.length === 1 ? T('track') : T('tracks')}</span><span>${foil} LEGENDARY</span></div>
+  </div>
+  <div class="tools">
+    <input type="search" placeholder="${T('search')}" value="${esc(searchQ)}"
+      oninput="searchQ=this.value;renderListOnly()">
+    <button class="chip ${favOnly ? 'on' : ''}" onclick="favOnly=!favOnly;render()">${T('fav')}</button>
+    <select onchange="sortMode=this.value;render()">
+      <option value="new" ${sortMode === 'new' ? 'selected' : ''}>Спочатку нові</option>
+      <option value="plays" ${sortMode === 'plays' ? 'selected' : ''}>За прослуховуваннями</option>
+      <option value="title" ${sortMode === 'title' ? 'selected' : ''}>За назвою</option>
+      <option value="artist" ${sortMode === 'artist' ? 'selected' : ''}>За артистом</option>
+      <option value="energy" ${sortMode === 'energy' ? 'selected' : ''}>За енергією</option>
+    </select>
+  </div>
+  <div id="wallWrap">${wallHTML(list)}</div>`;
+}
+function wallHTML(list) {
+  if (!tracks.length) return `<div class="empty"><b>${T('empty')}</b><br>${T('emptySub')}</div>`;
+  if (!list.length) return `<div class="empty"><b>Нічого не знайдено</b></div>`;
+  return `<div class="wall">${list.map(stickerCard).join('')}
+    <div class="slot"><b>${T('slot')}</b>${T('slotSub')}</div></div>
+    <div class="hint">${T('hint')}</div>`;
+}
+function renderListOnly() {
+  const el = $('wallWrap');
+  if (el) el.innerHTML = wallHTML(visibleTracks());
+}
+function trackRow(t, opts = {}) {
+  return `<div class="row" onclick="${opts.onclick || `playFromList('${t.id}')`}">
+    ${opts.rank ? `<div class="rank">${opts.rank}</div>` : ''}
+    <div class="thumb">${coverHTML(t)}</div>
+    <div class="grow"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div>
+    <div class="meta">${opts.meta || (t.plays + ' ' + T('plays'))}</div></div>
+    ${opts.right || `<button class="iconBtn" onclick="event.stopPropagation();trackMenu('${t.id}')" aria-label="Меню">
+      <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="19" cy="12" r="2" fill="#fff"/></svg></button>`}
+  </div>`;
+}
+
+/* ---------- Плейлисти ---------- */
+function smartPlaylists() {
+  const week = Date.now() - 7 * 864e5;
+  const evening = t => (t.playEvents || []).filter(ts => { const h = new Date(ts).getHours(); return h >= 18 || h < 2; }).length;
+  return [
+    { id: 'smart-new', name: 'Нові цього тижня', ids: tracks.filter(t => t.addedAt >= week).map(t => t.id) },
+    { id: 'smart-forgotten', name: 'Давно не слухав', ids: tracks.filter(t => t.plays > 0 && (!t.lastPlayedAt || t.lastPlayedAt < Date.now() - 14 * 864e5)).map(t => t.id) },
+    { id: 'smart-top', name: 'Найчастіші', ids: [...tracks].sort((a, b) => b.plays - a.plays).slice(0, 20).map(t => t.id) },
+    { id: 'smart-evening', name: 'Вечірні', ids: tracks.filter(t => evening(t) > 0).sort((a, b) => evening(b) - evening(a)).map(t => t.id) },
+    { id: 'smart-fav', name: T('fav'), ids: tracks.filter(t => t.favourite).map(t => t.id) }
+  ];
+}
+function playlistRow(name, count, onclick, extra = '') {
+  return `<div class="row" onclick="${onclick}">
+    <div class="thumb" style="background:linear-gradient(140deg,#2a3316,#141414);color:var(--lime)">
+      <svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 6h13M4 12h13M4 18h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M16 15 L22 18.5 L16 22 Z" fill="currentColor"/></svg></div>
+    <div class="grow"><div class="t">${esc(name)}</div><div class="a">${count} ${T('tracks')}</div></div>${extra}</div>`;
+}
+function viewPlaylists() {
+  const smart = smartPlaylists();
+  return `${headerHTML()}<h2>${T('playlists')}</h2>
+  <h3>${T('smart')}</h3>
+  ${smart.map(s => playlistRow(s.name, s.ids.length, `openSmart('${s.id}')`)).join('')}
+  <h3>${T('myPlaylists')}</h3>
+  ${playlists.length ? playlists.map(pl => playlistRow(pl.name, pl.trackIds.length, `openPlaylist('${pl.id}')`,
+    `<button class="iconBtn" onclick="event.stopPropagation();playlistMenu('${pl.id}')">···</button>`)).join('')
+    : `<div class="sub">Поки порожньо. Створи перший плейлист.</div>`}
+  <div style="margin-top:18px"><button class="btn" onclick="createPlaylist()">${T('newPlaylist')}</button></div>
+  <h3>${T('energy')}: ${T('calm')} → ${T('driving')}</h3>
+  <div class="sub">Посувай повзунок — зберемо плейлист за настроєм та енергією треків.</div>
+  <input type="range" id="energyRange" min="0" max="100" value="60"
+    oninput="document.getElementById('energyVal').textContent=this.value">
+  <div class="nums"><span>${T('calm')}</span><span id="energyVal">60</span><span>${T('driving')}</span></div>
+  <button class="btn ghost" onclick="playByEnergy()">Грати за енергією</button>`;
+}
+function openSmart(id) {
+  const s = smartPlaylists().find(x => x.id === id);
+  if (!s || !s.ids.length) return toast('Тут поки порожньо');
+  openListSheet(s.name, s.ids);
+}
+function openPlaylist(id) {
+  const pl = playlists.find(p => p.id === id);
+  if (!pl) return;
+  openListSheet(pl.name, pl.trackIds, pl);
+}
+function openListSheet(name, ids, pl = null) {
+  const list = ids.map(byId).filter(Boolean);
+  openSheet(`<h3>${esc(name)}</h3>
+    <div class="sub">${list.length} ${T('tracks')}</div>
+    <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap">
+      <button class="btn small" onclick="playQueue(${JSON.stringify(ids).replace(/"/g, '&quot;')},0);closeSheet()">${T('play')}</button>
+      <button class="btn ghost small" onclick="shareListText('${esc(name)}',${JSON.stringify(ids).replace(/"/g, '&quot;')})">Поділитись списком</button>
+      ${pl ? `<button class="btn ghost small" onclick="addToPlaylistSheet('${pl.id}')">Додати трек</button>` : ''}
+    </div>
+    ${list.length ? list.map(t => trackRow(t, {
+      onclick: `playQueue(${JSON.stringify(ids).replace(/"/g, '&quot;')},${ids.indexOf(t.id)});closeSheet()`,
+      right: pl ? `<button class="iconBtn" onclick="event.stopPropagation();removeFromPlaylist('${pl.id}','${t.id}')">×</button>` : undefined
+    })).join('') : '<div class="sub">Порожньо.</div>'}`);
+}
+async function createPlaylist() {
+  const name = prompt(T('newPlaylist') + ':');
+  if (!name) return;
+  const d = await api('/api/playlists', { method: 'POST', body: JSON.stringify({ name }) });
+  playlists.push(d.playlist); render(); toast('Плейлист створено');
+}
+function playlistMenu(id) {
+  const pl = playlists.find(p => p.id === id);
+  openSheet(`<h3>${esc(pl.name)}</h3>
+    <button class="sheetBtn" onclick="renamePlaylist('${id}')">Перейменувати</button>
+    <button class="sheetBtn" onclick="addToPlaylistSheet('${id}')">Додати трек</button>
+    <button class="sheetBtn danger" onclick="deletePlaylist('${id}')">Видалити плейлист</button>`);
+}
+async function renamePlaylist(id) {
+  const pl = playlists.find(p => p.id === id);
+  const name = prompt('Нова назва:', pl.name);
+  if (!name) return;
+  const d = await api('/api/playlists/' + id, { method: 'PATCH', body: JSON.stringify({ name }) });
+  Object.assign(pl, d.playlist); closeSheet(); render();
+}
+async function deletePlaylist(id) {
+  if (!confirm('Видалити плейлист?')) return;
+  await api('/api/playlists/' + id, { method: 'DELETE' });
+  playlists = playlists.filter(p => p.id !== id); closeSheet(); render();
+}
+function addToPlaylistSheet(plId) {
+  const pl = playlists.find(p => p.id === plId);
+  openSheet(`<h3>Додати в «${esc(pl.name)}»</h3>
+    ${tracks.filter(t => !pl.trackIds.includes(t.id)).map(t => trackRow(t, {
+      onclick: `addTrackToPlaylist('${plId}','${t.id}')`, right: '<span style="color:var(--lime);font-size:22px;font-weight:900">+</span>'
+    })).join('') || '<div class="sub">Всі треки вже тут.</div>'}`);
+}
+async function addTrackToPlaylist(plId, trackId) {
+  const pl = playlists.find(p => p.id === plId);
+  const d = await api('/api/playlists/' + plId, { method: 'PATCH', body: JSON.stringify({ trackIds: [...pl.trackIds, trackId] }) });
+  Object.assign(pl, d.playlist); toast('Додано'); addToPlaylistSheet(plId);
+}
+async function removeFromPlaylist(plId, trackId) {
+  const pl = playlists.find(p => p.id === plId);
+  const d = await api('/api/playlists/' + plId, { method: 'PATCH', body: JSON.stringify({ trackIds: pl.trackIds.filter(x => x !== trackId) }) });
+  Object.assign(pl, d.playlist); openPlaylist(plId);
+}
+function playByEnergy() {
+  const target = Number($('energyRange').value);
+  const sorted = [...tracks].sort((a, b) => Math.abs((a.energy || 50) - target) - Math.abs((b.energy || 50) - target));
+  const ids = sorted.filter(t => Math.abs((t.energy || 50) - target) <= 30).map(t => t.id);
+  if (!ids.length) return toast('Немає треків такої енергії');
+  playQueue(ids, 0);
+}
+function shareListText(name, ids) {
+  const text = 'STIKR · ' + name + '\n' + ids.map(byId).filter(Boolean)
+    .map((t, i) => `${i + 1}. ${t.artist} — ${t.title}`).join('\n');
+  shareText(text);
+}
+function shareText(text) {
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else if (tg?.openTelegramLink) tg.openTelegramLink('https://t.me/share/url?url=&text=' + encodeURIComponent(text));
+  else { navigator.clipboard?.writeText(text); toast('Скопійовано'); }
+}
+
+/* ---------- Чарт і Wrapped ---------- */
+function periodPlays(t, period) {
+  if (period === 'all') return t.plays;
+  const since = Date.now() - (period === 'weekly' ? 7 : 30) * 864e5;
+  const ev = (t.playEvents || []).filter(ts => ts >= since).length;
+  return ev || (t.lastPlayedAt && t.lastPlayedAt >= since ? Math.min(t.plays, 1) : 0);
+}
+function chartList(period) {
+  return tracks.map(t => ({ t, n: periodPlays(t, period) }))
+    .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 20);
+}
+function viewChart() {
+  const list = chartList(chartPeriod);
+  const totalPlays = tracks.reduce((s, t) => s + t.plays, 0);
+  const minutes = Math.round(tracks.reduce((s, t) => s + t.plays * (t.duration || 210), 0) / 60);
+  const foil = tracks.filter(t => level(t.plays) === 4).length;
+  const topArtist = Object.entries(tracks.reduce((m, t) => (m[t.artist] = (m[t.artist] || 0) + t.plays, m), {}))
+    .sort((a, b) => b[1] - a[1])[0];
+  return `${headerHTML()}
+  <div class="poster"><div class="big">${T('myChart')}<span>.</span></div>
+    <div class="hand" style="margin-top:8px">грай голосно${arrowSVG}</div></div>
+  <div class="seg">
+    ${['weekly', 'monthly', 'all'].map(p =>
+      `<button class="${chartPeriod === p ? 'on' : ''}" onclick="chartPeriod='${p}';render()">${T(p === 'all' ? 'allTime' : p)}</button>`).join('')}
+  </div>
+  ${list.length ? list.map((x, i) => trackRow(x.t, {
+      rank: i + 1, meta: x.n + ' ' + T('plays'),
+      onclick: `playQueue(${JSON.stringify(list.map(y => y.t.id)).replace(/"/g, '&quot;')},${i})`
+    })).join('') : '<div class="sub">За цей період ще нічого не грало.</div>'}
+  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+    <button class="btn" onclick="shareChartCard()">${T('shareCard')}</button>
+  </div>
+  <h3>${T('wrapped')}</h3>
+  <div class="statGrid">
+    <div class="stat"><div class="v">${minutes}</div><div class="k">хвилин музики (оцінка)</div></div>
+    <div class="stat"><div class="v">${totalPlays}</div><div class="k">${T('plays')} всього</div></div>
+    <div class="stat"><div class="v">${tracks.length}</div><div class="k">${T('tracks')} у колекції</div></div>
+    <div class="stat"><div class="v">${foil}</div><div class="k">LEGENDARY наліпок</div></div>
+  </div>
+  ${topArtist ? `<div class="sub">Топ-артист: <b style="color:#fff">${esc(topArtist[0])}</b> · ${topArtist[1]} ${T('plays')}</div>` : ''}
+  <div style="margin-top:14px"><button class="btn ghost" onclick="shareWrappedCard()">Картка Wrapped</button></div>`;
+}
+function drawCard(title, lines, fileName) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d');
+  x.fillStyle = '#0b0b0b'; x.fillRect(0, 0, 1080, 1350);
+  for (let i = 0; i < 2600; i++) {
+    x.fillStyle = `rgba(255,255,255,${Math.random() * .07})`;
+    x.fillRect(Math.random() * 1080, Math.random() * 1350, 2, 2);
+  }
+  x.save(); x.translate(760, 130); x.rotate(.16);
+  x.beginPath(); x.arc(0, 0, 92, 0, 7); x.fillStyle = '#c6ff4a'; x.fill();
+  x.lineWidth = 13; x.strokeStyle = '#f4f4f0'; x.stroke();
+  x.fillStyle = '#0b0b0b';
+  x.beginPath(); x.arc(-30, -14, 11, 0, 7); x.arc(30, -14, 11, 0, 7); x.fill();
+  x.lineWidth = 11; x.strokeStyle = '#0b0b0b'; x.lineCap = 'round';
+  x.beginPath(); x.arc(0, 8, 44, .25 * Math.PI, .75 * Math.PI); x.stroke(); x.restore();
+  x.fillStyle = '#fff'; x.font = '900 104px -apple-system,system-ui,sans-serif';
+  x.fillText('STIKR', 70, 170);
+  x.fillStyle = '#c6ff4a'; x.fillText('.', 70 + x.measureText('STIKR').width, 170);
+  x.fillStyle = '#fff'; x.font = '900 62px -apple-system,system-ui,sans-serif';
+  x.fillText(title, 70, 280);
+  let y = 400;
+  lines.slice(0, 10).forEach((ln, i) => {
+    x.fillStyle = '#c6ff4a'; x.font = '900 46px -apple-system,system-ui,sans-serif';
+    x.fillText(String(i + 1), 70, y);
+    x.fillStyle = '#fff'; x.font = '800 42px -apple-system,system-ui,sans-serif';
+    let text = ln;
+    while (x.measureText(text).width > 840 && text.length > 4) text = text.slice(0, -2);
+    x.fillText(text, 150, y);
+    y += 86;
+  });
+  x.fillStyle = '#a7a7a7'; x.font = '700 34px -apple-system,system-ui,sans-serif';
+  x.fillText('@stikr_player_bot', 70, 1270);
+  c.toBlob(async blob => {
+    const file = new File([blob], fileName, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch {}
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
+    toast('Картку збережено');
+  }, 'image/png');
+}
+function shareChartCard() {
+  const list = chartList(chartPeriod);
+  if (!list.length) return toast('Чарт порожній');
+  drawCard(T('myChart') + ' · ' + T(chartPeriod === 'all' ? 'allTime' : chartPeriod),
+    list.map(x => `${x.t.artist} — ${x.t.title} · ${x.n}`), 'stikr-chart.png');
+}
+function shareWrappedCard() {
+  const top = [...tracks].sort((a, b) => b.plays - a.plays).slice(0, 5);
+  const minutes = Math.round(tracks.reduce((s, t) => s + t.plays * (t.duration || 210), 0) / 60);
+  drawCard('Wrapped', [
+    `${minutes} хвилин музики`,
+    `${tracks.reduce((s, t) => s + t.plays, 0)} прослуховувань`,
+    ...top.map(t => `${t.artist} — ${t.title}`)
+  ], 'stikr-wrapped.png');
+}
+
+/* ---------- Ще: рекомендації, артисти, режими, музикант, налаштування ---------- */
+async function loadRecs() {
+  try { recsCache = (await api('/api/recommendations')).items; }
+  catch { recsCache = []; }
+  if (tab === 'more') render();
+}
+function viewMore() {
+  const artists = [...new Set(tracks.map(t => t.artist))];
+  return `${headerHTML()}<h2>${T('more')}</h2>
+
+  <h3>${T('recs')}</h3>
+  <div class="sub">Тільки назва й артист — без файлів. Знайди трек де зручно і перешли боту.</div>
+  <div class="row" style="border-style:dashed">
+    <div class="grow"><div class="t">${T('promo')}</div><div class="a">${T('promoSub')}</div></div>
+  </div>
+  ${recsCache === null ? '<div class="sub">Шукаємо схоже…</div>'
+    : recsCache.length ? recsCache.slice(0, 12).map(r => `
+      <div class="row"><div class="thumb" style="color:var(--lime);background:#1c2410">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 18 V5 l10 -2 v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="16" cy="15" r="3" fill="currentColor"/></svg></div>
+        <div class="grow"><div class="t">${esc(r.title)}</div><div class="a">${esc(r.artist)}</div>
+        <div class="meta">${T('because')} ${esc(r.because)}</div></div>
+        <button class="btn ghost small" onclick="addWish('${esc(r.title).replace(/'/g, "\\'")}','${esc(r.artist).replace(/'/g, "\\'")}')">${T('addWish')}</button>
+      </div>`).join('')
+    : '<div class="sub">Додай кілька треків — і тут зʼявляться рекомендації.</div>'}
+  ${wishlist.length ? `<h3>${T('wishlist')}</h3>` + wishlist.map(w => `
+    <div class="row"><div class="grow"><div class="t">${esc(w.title)}</div><div class="a">${esc(w.artist)}</div></div>
+    <button class="iconBtn" onclick="removeWish('${w.id}')">×</button></div>`).join('') : ''}
+
+  <h3>${T('artists')}</h3>
+  ${artists.length ? artists.map(a => {
+    const mine = tracks.filter(t => t.artist === a);
+    return `<div class="row" onclick="openArtist('${esc(a).replace(/'/g, "\\'")}')">
+      <div class="thumb">${coverHTML(mine[0])}</div>
+      <div class="grow"><div class="t">${esc(a)}</div><div class="a">${mine.length} ${T('tracks')} · ${mine.reduce((s, t) => s + t.plays, 0)} ${T('plays')}</div></div>
+      <span style="color:var(--muted);font-size:20px">›</span></div>`;
+  }).join('') : '<div class="sub">Артисти зʼявляться самі з твоєї колекції.</div>'}
+
+  <h3>${T('modes')}</h3>
+  <div class="menuList">
+    <button onclick="sleepSheet()">${T('sleep')} <small>${sleepEnds ? 'до ' + new Date(sleepEnds).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : 'таймер із затуханням'}</small></button>
+    <button onclick="workoutMode()">${T('workout')} <small>найенергійніші треки</small></button>
+    <button onclick="driveMode()">${T('drive')} <small>великі кнопки</small></button>
+  </div>
+
+  <h3>STIKR</h3>
+  <div class="menuList">
+    <button onclick="musicianSheet()">${T('musician')} <small>демо, версії, нотатки</small></button>
+    <button onclick="widgetSheet()">${T('widget')} <small>${T('preview')}</small></button>
+    <button onclick="togetherSheet()">${T('together')} <small>екран, без сесій</small></button>
+    <button onclick="settingsSheet()">${T('settings')} <small>${T('dj')} · ${T('language')}</small></button>
+  </div>`;
+}
+async function addWish(title, artist) {
+  const d = await api('/api/wishlist', { method: 'POST', body: JSON.stringify({ title, artist }) });
+  if (!wishlist.some(w => w.id === d.item.id)) wishlist.push(d.item);
+  toast('У вішлісті'); render();
+}
+async function removeWish(id) {
+  await api('/api/wishlist/' + id, { method: 'DELETE' });
+  wishlist = wishlist.filter(w => w.id !== id); render();
+}
+function openArtist(name) {
+  const mine = tracks.filter(t => t.artist === name);
+  const missing = (recsCache || []).filter(r => r.artist === name).slice(0, 8);
+  openSheet(`<h3>${esc(name)}</h3>
+    <div class="sub">У твоїй колекції: ${mine.length} ${T('tracks')}</div>
+    <div style="margin:12px 0"><button class="btn small" onclick="playQueue(${JSON.stringify(mine.map(t => t.id)).replace(/"/g, '&quot;')},0);closeSheet()">${T('play')} все</button></div>
+    ${mine.map(t => trackRow(t)).join('')}
+    ${missing.length ? `<h3>Ще варто додати</h3>` + missing.map(r => `
+      <div class="row"><div class="grow"><div class="t">${esc(r.title)}</div><div class="a">${esc(r.artist)}${r.album ? ' · ' + esc(r.album) : ''}</div></div>
+      <button class="btn ghost small" onclick="addWish('${esc(r.title).replace(/'/g, "\\'")}','${esc(r.artist).replace(/'/g, "\\'")}')">${T('addWish')}</button></div>`).join('') : ''}`);
+}
+
+/* ---------- Режими ---------- */
+function sleepSheet() {
+  openSheet(`<h3>${T('sleep')}</h3>
+    <div class="sub">Музика плавно затихне і зупиниться.</div>
+    ${[15, 30, 45, 60].map(m => `<button class="sheetBtn" onclick="setSleep(${m})">${m} хвилин</button>`).join('')}
+    ${sleepEnds ? `<button class="sheetBtn danger" onclick="setSleep(0)">Вимкнути таймер</button>` : ''}`);
+}
+function setSleep(min) {
+  clearTimeout(sleepTimer); sleepEnds = 0;
+  if (min > 0) {
+    sleepEnds = Date.now() + min * 60000;
+    sleepTimer = setTimeout(() => {
+      const a = activeAudio(); const startVol = a.volume; let stepN = 0;
+      const fade = setInterval(() => {
+        stepN++; a.volume = Math.max(0, startVol * (1 - stepN / 40));
+        if (stepN >= 40) { clearInterval(fade); a.pause(); a.volume = startVol; sleepEnds = 0; }
+      }, 500);
+    }, min * 60000 - 20000);
+    toast('Таймер сну: ' + min + ' хв');
+  } else toast('Таймер вимкнено');
+  closeSheet(); if (tab === 'more') render();
+}
+function workoutMode() {
+  const ids = [...tracks].sort((a, b) => (b.energy || 0) - (a.energy || 0)).slice(0, 20).map(t => t.id);
+  if (!ids.length) return toast('Колекція порожня');
+  playQueue(ids, 0); toast('Тренування: найенергійніші треки');
+}
+function driveMode() {
+  const t = currentTrack();
+  openSheet(`<h3>${T('drive')}</h3>
+    <div class="sub" style="text-align:center;font-size:16px">${t ? esc(t.artist) + ' — ' + esc(t.title) : 'Спочатку увімкни трек'}</div>
+    <button class="driveBtn main" onclick="togglePlay();driveMode()">${isPlaying() ? 'Пауза' : 'Грати'}</button>
+    <button class="driveBtn" onclick="step(1);setTimeout(driveMode,300)">Наступний ›</button>
+    <button class="driveBtn" onclick="step(-1);setTimeout(driveMode,300)">‹ Попередній</button>`);
+}
+
+/* ---------- Музикант ---------- */
+function musicianSheet() {
+  const demos = tracks.filter(t => t.demo);
+  const byTitle = {};
+  tracks.forEach(t => { const k = t.title.toLowerCase(); (byTitle[k] ||= []).push(t); });
+  const versions = Object.values(byTitle).filter(g => g.length > 1);
+  openSheet(`<h3>${T('musician')}</h3>
+    <div class="sub">Позначай свої демки в меню треку, додавай нотатки з таймкодами і показуй трек красиво.</div>
+    <h3>Демо</h3>
+    ${demos.length ? demos.map(t => trackRow(t, {
+      right: `<button class="btn ghost small" onclick="event.stopPropagation();showcase('${t.id}')">Вітрина</button>`
+    })).join('') : '<div class="sub">Демок поки немає. Меню треку → «Позначити як демо».</div>'}
+    ${versions.length ? '<h3>Версії одного треку</h3>' + versions.map(g =>
+      `<div class="sub" style="margin:8px 0"><b style="color:#fff">${esc(g[0].title)}</b> · ${g.length} версій</div>` +
+      g.map(t => trackRow(t, { meta: new Date(t.addedAt).toLocaleDateString() + ' · ' + t.plays + ' ' + T('plays') })).join('')
+    ).join('') : ''}
+    <h3>Нотатки</h3>
+    ${notes.length ? notes.slice().sort((a, b) => b.createdAt - a.createdAt).map(n => {
+      const t = byId(n.trackId); if (!t) return '';
+      return `<div class="row" onclick="playFromList('${t.id}');setTimeout(()=>seekTo(${n.at}),600)">
+        <div class="grow"><div class="t">${fmt(n.at)} · ${esc(n.text)}</div><div class="a">${esc(t.artist)} — ${esc(t.title)}</div></div>
+        <button class="iconBtn" onclick="event.stopPropagation();deleteNote('${n.id}')">×</button></div>`;
+    }).join('') : '<div class="sub">Нотаток немає. У плеєрі: меню треку → «Нотатка на цьому моменті».</div>'}`);
+}
+async function deleteNote(id) {
+  await api('/api/notes/' + id, { method: 'DELETE' });
+  notes = notes.filter(n => n.id !== id); musicianSheet();
+}
+function showcase(id) {
+  const t = byId(id); if (!t) return;
+  openSheet(`<div style="text-align:center">
+    <div style="width:min(62vw,250px);margin:6px auto;transform:rotate(-1.5deg)">
+      <div class="diecut"><div class="cover">${coverHTML(t)}</div>${contourSVG(level(t.plays))}${doodleSVG(level(t.plays))}</div>
+    </div>
+    <div style="font-size:27px;font-weight:900;margin-top:16px">${esc(t.title)}</div>
+    <div class="sub" style="font-size:16px">${esc(t.artist)}${t.demo ? ' · DEMO' : ''}</div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+      <button class="btn" onclick="playFromList('${t.id}');closeSheet()">${T('play')}</button>
+      <button class="btn ghost" onclick="drawCard('${esc(t.title).replace(/'/g, "\\'")}',['${esc(t.artist).replace(/'/g, "\\'")}','${t.plays} ${T('plays')}'],'stikr-showcase.png')">PNG-картка</button>
+    </div></div>`);
+}
+
+/* ---------- Віджет / lock screen / разом / налаштування ---------- */
+function widgetSheet() {
+  const t = currentTrack() || [...tracks].sort((a, b) => b.plays - a.plays)[0];
+  const now = new Date();
+  openSheet(`<h3>${T('widget')}</h3>
+    <div class="sub">Це живий ${T('preview')} на твоїх даних. Справжній iOS-віджет зʼявиться в нативній версії — у Telegram Mini App його зробити не можна.</div>
+    <div class="widgetPrev"><div class="sub">Віджет · малий</div>
+      ${t ? `<div class="row" style="margin:10px 0 0"><div class="thumb">${coverHTML(t)}</div>
+        <div class="grow"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div>
+        <div class="meta">${t.plays} ${T('plays')}</div></div></div>` : '<div class="sub">Немає треків</div>'}
+    </div>
+    <div class="lockPrev"><div class="sub">${now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+      <div class="clock">${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+      ${t ? `<div style="width:150px;margin:16px auto;transform:rotate(-2deg)"><div class="diecut"><div class="cover">${coverHTML(t)}</div>${contourSVG(level(t.plays))}</div></div>
+      <div style="font-weight:900;font-size:19px">${esc(t.title)}</div><div class="sub">${esc(t.artist)}</div>` : ''}
+    </div>`);
+}
+function togetherSheet() {
+  openSheet(`<h3>${T('together')}</h3>
+    <div class="sub">Чесно: синхронного слухання ще немає — для нього потрібен окремий сервер сесій між телефонами, у Mini App його поки не підключено.
+    Зараз можна поділитись списком плейлиста: друг додасть ті самі треки собі.</div>
+    ${playlists.length ? playlists.map(pl =>
+      `<button class="sheetBtn" onclick="shareListText('${esc(pl.name).replace(/'/g, "\\'")}',${JSON.stringify(pl.trackIds).replace(/"/g, '&quot;')})">${esc(pl.name)} <small>${pl.trackIds.length} ${T('tracks')}</small></button>`).join('')
+      : '<div class="sub" style="margin-top:12px">Створи плейлист у вкладці «Плейлисти».</div>'}
+    <button class="sheetBtn" onclick="shareListText('${T('myChart')}',${JSON.stringify(chartList('weekly').map(x => x.t.id)).replace(/"/g, '&quot;')})">Поділитись чартом тижня</button>`);
+}
+function settingsSheet() {
+  openSheet(`<h3>${T('settings')}</h3>
+    <label class="lbl">${T('language')}</label>
+    <div class="seg">${[['uk', 'Українська'], ['en', 'English'], ['ru', 'Русский'], ['es', 'Español']].map(([k, n]) =>
+      `<button class="${lang === k ? 'on' : ''}" onclick="setLang('${k}')">${n}</button>`).join('')}</div>
+    <label class="lbl">${T('dj')}</label>
+    <button class="sheetBtn" onclick="djOn=!djOn;localStorage.setItem('stikr-dj',djOn?'1':'0');settingsSheet()">
+      Плавний перехід між треками <small>${djOn ? 'увімкнено' : 'вимкнено'}</small></button>
+    <div class="sub">Тривалість crossfade: <b style="color:var(--lime)" id="djVal">${djSecs} с</b></div>
+    <input type="range" min="2" max="12" step="1" value="${djSecs}"
+      oninput="djSecs=Number(this.value);localStorage.setItem('stikr-dj-secs',djSecs);document.getElementById('djVal').textContent=djSecs+' с'">
+    <div class="sub">Ліміт файлів бота — 20 МБ (обмеження Telegram). Дані безкоштовного хостингу можуть скидатись при перезапуску.</div>`);
+}
+function setLang(k) {
+  lang = k; localStorage.setItem('stikr-lang', k);
+  closeSheet(); render(); syncPlayerUI();
+}
+
+/* ---------- Шторка ---------- */
+function openSheet(html) {
+  $('sheet').innerHTML = '<div class="grab"></div>' + html;
+  $('sheetWrap').className = 'open';
+}
+function closeSheet() { $('sheetWrap').className = ''; }
+
+/* ---------- Меню треку ---------- */
+function trackMenu(id) {
+  const t = byId(id); if (!t) return;
+  openSheet(`<h3>${esc(t.title)}</h3><div class="sub">${esc(t.artist)} · ${levelName(t)}</div>
+    <button class="sheetBtn" onclick="toggleFav('${id}');trackMenu('${id}')">${heartSVG(t.favourite)} ${t.favourite ? 'Прибрати з улюбленого' : 'В улюблене'}</button>
+    <button class="sheetBtn" onclick="editTrack('${id}')">Редагувати назву й артиста</button>
+    <button class="sheetBtn" onclick="choosePlaylist('${id}')">Додати в плейлист</button>
+    <button class="sheetBtn" onclick="patchTrack('${id}',{demo:${!t.demo}}).then(()=>trackMenu('${id}'))">${t.demo ? 'Зняти позначку демо' : 'Позначити як демо'}</button>
+    <button class="sheetBtn" onclick="noteSheet('${id}')">Нотатка на цьому моменті</button>
+    <button class="sheetBtn" onclick="showcase('${id}')">Вітрина треку</button>
+    <div style="margin:14px 0 4px"><label class="lbl">${T('energy')}: <span id="enVal" style="color:var(--lime)">${t.energy ?? 50}</span> · ${esc(t.mood || '')}</label>
+    <input type="range" min="0" max="100" value="${t.energy ?? 50}"
+      oninput="document.getElementById('enVal').textContent=this.value"
+      onchange="patchTrack('${id}',{energy:Number(this.value)})"></div>
+    <button class="sheetBtn" onclick="enrich('${id}')">Підтягнути обкладинку й текст <small>відкриті джерела</small></button>
+    <button class="sheetBtn danger" onclick="deleteTrack('${id}')">Видалити трек</button>`);
+}
+async function patchTrack(id, patch) {
+  const d = await api('/api/tracks/' + id, { method: 'PATCH', body: JSON.stringify(patch) });
+  const i = tracks.findIndex(t => t.id === id);
+  if (i >= 0) tracks[i] = { ...tracks[i], ...d.track };
+  render(); syncPlayerUI();
+  return d.track;
+}
+async function toggleFav(id) {
+  const t = byId(id); if (!t) return;
+  await patchTrack(id, { favourite: !t.favourite });
+}
+function editTrack(id) {
+  const t = byId(id);
+  openSheet(`<h3>Редагувати трек</h3>
+    <label class="lbl">Назва</label><input class="field" id="editTitle" value="${esc(t.title)}">
+    <label class="lbl">Артист</label><input class="field" id="editArtist" value="${esc(t.artist)}">
+    <button class="btn" style="width:100%;margin-top:12px" onclick="saveEdit('${id}')">Зберегти</button>`);
+}
+async function saveEdit(id) {
+  await patchTrack(id, { title: $('editTitle').value, artist: $('editArtist').value });
+  closeSheet(); toast('Збережено');
+}
+function choosePlaylist(id) {
+  openSheet(`<h3>Додати в плейлист</h3>
+    ${playlists.length ? playlists.map(pl =>
+      `<button class="sheetBtn" onclick="addTrackToPlaylist('${pl.id}','${id}');closeSheet()">${esc(pl.name)} <small>${pl.trackIds.length} ${T('tracks')}</small></button>`).join('')
+      : '<div class="sub">Плейлистів ще немає.</div>'}
+    <button class="sheetBtn" onclick="createPlaylist()">Створити новий</button>`);
+}
+function noteSheet(id) {
+  const at = currentId() === id ? activeAudio().currentTime : 0;
+  openSheet(`<h3>Нотатка · ${fmt(at)}</h3>
+    <input class="field" id="noteText" placeholder="Наприклад: тут слабкий приспів">
+    <button class="btn" style="width:100%;margin-top:10px" onclick="saveNote('${id}',${at})">Зберегти нотатку</button>`);
+}
+async function saveNote(id, at) {
+  const text = $('noteText').value.trim();
+  if (!text) return;
+  const d = await api('/api/notes', { method: 'POST', body: JSON.stringify({ trackId: id, at, text }) });
+  notes.push(d.note); closeSheet(); toast('Нотатку збережено');
+}
+async function enrich(id) {
+  toast('Шукаємо обкладинку й текст…');
+  try {
+    const d = await api('/api/tracks/' + id + '/enrich', { method: 'POST', body: '{}' });
+    const i = tracks.findIndex(t => t.id === id);
+    if (i >= 0) tracks[i] = { ...tracks[i], ...d.track };
+    render(); syncPlayerUI(); buildKaraoke();
+    toast(d.found.cover || d.found.lyrics
+      ? `Знайдено: ${d.found.cover ? 'обкладинка' : ''}${d.found.cover && d.found.lyrics ? ' + ' : ''}${d.found.lyrics ? 'караоке' : ''}`
+      : 'У відкритих джерелах нічого не знайшлось');
+    closeSheet();
+  } catch { toast('Не вдалося, спробуй ще раз'); }
+}
+async function deleteTrack(id) {
+  const t = byId(id);
+  if (!confirm('Видалити «' + t.title + '» з колекції?')) return;
+  await api('/api/tracks/' + id, { method: 'DELETE' });
+  tracks = tracks.filter(x => x.id !== id);
+  playlists.forEach(pl => pl.trackIds = pl.trackIds.filter(x => x !== id));
+  if (currentId() === id) { activeAudio().pause(); closePlayerUI(); $('mini').className = ''; queue = []; qIndex = -1; }
+  closeSheet(); render(); toast('Видалено');
+}
+
+/* ---------- Плеєр: два аудіо для DJ-crossfade ---------- */
+const audios = [$('audioA'), $('audioB')];
+let activeIdx = 0, countedFor = null, crossfading = false;
+const activeAudio = () => audios[activeIdx];
+const idleAudio = () => audios[1 - activeIdx];
+const isPlaying = () => !activeAudio().paused && !activeAudio().ended;
+
+function playFromList(id) {
+  const ids = visibleTracks().map(t => t.id);
+  playQueue(ids.includes(id) ? ids : tracks.map(t => t.id), Math.max(0, (ids.includes(id) ? ids : tracks.map(t => t.id)).indexOf(id)));
+}
+function playQueue(ids, index) {
+  queue = ids.filter(id => byId(id));
+  if (!queue.length) return;
+  startTrack(index, false);
+  openPlayerUI();
+}
+function startTrack(index, crossfade) {
+  qIndex = ((index % queue.length) + queue.length) % queue.length;
+  const t = currentTrack(); if (!t) return;
+  countedFor = null;
+  if (crossfade && djOn) {
+    const from = activeAudio(), to = idleAudio();
+    to.src = t.audioUrl; to.volume = 0; to.currentTime = 0;
+    to.play().catch(() => {});
+    activeIdx = 1 - activeIdx;
+    crossfading = true;
+    const t0 = performance.now(), dur = djSecs * 1000;
+    (function fade() {
+      const p = Math.min(1, (performance.now() - t0) / dur);
+      to.volume = p; from.volume = 1 - p;
+      if (p < 1) requestAnimationFrame(fade);
+      else { from.pause(); from.volume = 1; crossfading = false; }
+    })();
+  } else {
+    idleAudio().pause();
+    const a = activeAudio();
+    a.src = t.audioUrl; a.volume = 1; a.currentTime = 0;
+    a.play().catch(() => {});
+  }
+  syncPlayerUI(); buildKaraoke();
+  tg?.HapticFeedback?.impactOccurred('light');
+}
+function step(d) {
+  if (!queue.length) return;
+  if (shuffle && d > 0 && queue.length > 1) {
+    let n; do { n = Math.floor(Math.random() * queue.length); } while (n === qIndex);
+    startTrack(n, true); return;
+  }
+  startTrack(qIndex + d, true);
+}
+function togglePlay() {
+  const a = activeAudio();
+  if (!currentTrack()) {
+    if (tracks.length) playFromList(tracks[0].id);
+    return;
+  }
+  if (a.paused) a.play().catch(() => {}); else a.pause();
+}
+function toggleShuffle() { shuffle = !shuffle; syncPlayerUI(); toast('Перемішування ' + (shuffle ? 'увімкнено' : 'вимкнено')); }
+function toggleRepeat() { repeat = !repeat; syncPlayerUI(); toast('Повтор треку ' + (repeat ? 'увімкнено' : 'вимкнено')); }
+function seekTo(sec) { const a = activeAudio(); if (a.duration) a.currentTime = Math.min(sec, a.duration - .3); }
+
+async function countPlay() {
+  const t = currentTrack();
+  if (!t || countedFor === t.id) return;
+  countedFor = t.id;
+  try {
+    const d = await api('/api/tracks/' + t.id + '/play', { method: 'POST', body: '{}' });
+    t.plays = d.plays; t.lastPlayedAt = d.lastPlayedAt;
+    t.playEvents = [...(t.playEvents || []), Date.now()];
+    syncPlayerUI();
+    if (!$('player').classList.contains('open')) render();
+  } catch {}
+}
+
+function openPlayerUI() {
+  if (!currentTrack()) return;
+  $('player').className = 'open lvl' + level(currentTrack().plays) + (isPlaying() ? ' playing' : '');
+  syncPlayerUI();
+}
+function closePlayerUI() { $('player').className = ''; render(); }
+
+function syncPlayerUI() {
+  const t = currentTrack();
+  $('nowLabel').innerHTML = T('now') + ' ' + heartSVG(false, 16);
+  $('karaokeBtn').textContent = T('karaoke');
+  $('hideLyrBtn').textContent = lyricsVisible ? T('hideText') : T('showText');
+  $('shuffleBtn').textContent = 'Shuffle' + (shuffle ? ' · on' : '');
+  $('shuffleBtn').className = 'chip' + (shuffle ? ' on' : '');
+  $('repeatBtn').textContent = 'Repeat' + (repeat ? ' · on' : '');
+  $('repeatBtn').className = 'chip' + (repeat ? ' on' : '');
+  const playing = isPlaying();
+  $('playBtn').innerHTML = playing ? PAUSE_SVG('#000') : PLAY_SVG('#000');
+  $('kPlay').innerHTML = playing ? PAUSE_SVG('#000') : PLAY_SVG('#000');
+  $('miniPlay').innerHTML = playing ? PAUSE_SVG('#000') : PLAY_SVG('#000');
+  $('player').classList.toggle('playing', playing);
+  if (!t) return;
+  const l = level(t.plays);
+  if ($('player').classList.contains('open')) $('player').className = 'open lvl' + l + (playing ? ' playing' : '');
+  $('pCover').innerHTML = coverHTML(t);
+  $('pContour').innerHTML = contourSVG(l) + doodleSVG(l);
+  const badge = $('pBadge');
+  if (l >= 3) { badge.style.display = 'block'; badge.textContent = l === 4 ? 'LEGENDARY' : 'RARE'; }
+  else badge.style.display = 'none';
+  $('pTitle').textContent = t.title;
+  $('pArtist').textContent = t.artist + (t.album ? ' · ' + t.album : '');
+  $('pPlays').textContent = levelName(t) + (t.mood ? ' · ' + t.mood : '');
+  $('lvlBar').style.width = (l === 4 ? 100 : Math.round(t.plays / NEXT[l] * 100)) + '%';
+  $('favBtn').innerHTML = heartSVG(t.favourite, 15) + (t.favourite ? ' Улюблене' : ' В улюблене');
+  const h = hue(t.artist + t.title);
+  $('glow').style.background =
+    `radial-gradient(55% 45% at 30% 25%, hsl(${h},80%,45%), transparent 70%),` +
+    `radial-gradient(50% 40% at 75% 70%, hsl(${(h + 80) % 360},85%,38%), transparent 70%),` +
+    `radial-gradient(40% 35% at 55% 45%, rgba(198,255,74,.5), transparent 70%)`;
+  $('mini').className = 'show';
+  $('miniThumb').innerHTML = coverHTML(t) + '<div class="peel"></div>';
+  $('miniTitle').textContent = t.title;
+  $('miniArtist').textContent = t.artist;
+  paintLyrics3();
 }
 
 /* Хвиля-перемотка пальцем */
 const BARS = 42;
-$('wave').innerHTML = Array.from({length:BARS},(_,i)=>{
-  const h = 14 + Math.round(34*Math.abs(Math.sin(i*1.7)*.6 + Math.sin(i*.53)*.4));
+$('wave').innerHTML = Array.from({ length: BARS }, (_, i) => {
+  const h = 13 + Math.round(32 * Math.abs(Math.sin(i * 1.7) * .6 + Math.sin(i * .53) * .4));
   return `<i style="height:${h}px"></i>`;
 }).join('');
-function paintWave(){
-  const p = audio.duration ? audio.currentTime/audio.duration : 0;
-  [...$('wave').children].forEach((b,i)=> b.className = i/BARS <= p ? 'on' : '');
+function paintWave() {
+  const a = activeAudio();
+  const p = a.duration ? a.currentTime / a.duration : 0;
+  [...$('wave').children].forEach((b, i) => b.className = i / BARS <= p ? 'on' : '');
 }
 let scrubbing = false;
-function scrubTo(e){
-  if(!audio.duration) return;
+function scrubTo(e) {
+  const a = activeAudio();
+  if (!a.duration) return;
   const r = $('wave').getBoundingClientRect();
-  const x = (e.touches ? e.touches[0].clientX : e.clientX);
-  const p = Math.min(1, Math.max(0, (x - r.left)/r.width));
-  audio.currentTime = p * audio.duration;
-  $('cur').textContent = fmt(audio.currentTime);
-  paintWave();
+  const x = e.touches ? e.touches[0].clientX : e.clientX;
+  const p = Math.min(1, Math.max(0, (x - r.left) / r.width));
+  a.currentTime = p * a.duration;
+  $('cur').textContent = fmt(a.currentTime);
+  paintWave(); paintLyrics3(); paintKaraoke(false);
 }
-$('wave').addEventListener('touchstart', e=>{ scrubbing=true; scrubTo(e); e.preventDefault(); }, {passive:false});
-$('wave').addEventListener('touchmove', e=>{ if(scrubbing){ scrubTo(e); e.preventDefault(); } }, {passive:false});
-$('wave').addEventListener('touchend', ()=> scrubbing=false);
-$('wave').addEventListener('mousedown', e=>{ scrubbing=true; scrubTo(e); });
-window.addEventListener('mousemove', e=>{ if(scrubbing) scrubTo(e); });
-window.addEventListener('mouseup', ()=> scrubbing=false);
+$('wave').addEventListener('touchstart', e => { scrubbing = true; scrubTo(e); e.preventDefault(); }, { passive: false });
+$('wave').addEventListener('touchmove', e => { if (scrubbing) { scrubTo(e); e.preventDefault(); } }, { passive: false });
+$('wave').addEventListener('touchend', () => scrubbing = false);
+$('wave').addEventListener('mousedown', e => { scrubbing = true; scrubTo(e); });
+window.addEventListener('mousemove', e => { if (scrubbing) scrubTo(e); });
+window.addEventListener('mouseup', () => scrubbing = false);
 
-function openPlayer(i){
-  current = i; countedFor = null;
-  const t = tracks[i], l = level(t.plays);
-  $('player').className = 'open lvl'+l;
-  $('pCover').innerHTML = coverHTML(t);
-  $('pWrap').querySelector('.contour').outerHTML = contourSVG(l);
-  $('pWrap').querySelectorAll('.doodle').forEach(d=>d.remove());
-  $('pWrap').insertAdjacentHTML('beforeend', doodleSVG(l));
-  const badge = $('pBadge');
-  if(l>=3){ badge.style.display='block'; badge.textContent = l===4?'LEGENDARY':'RARE'; }
-  else badge.style.display='none';
-  $('pTitle').textContent = t.title;
-  $('pArtist').textContent = t.artist;
-  $('pPlays').textContent = levelName(t.plays);
-  $('lvlBar').style.width = (l===4?100:Math.round(t.plays/NEXT[l]*100)) + '%';
-  audio.src = t.audioUrl;
-  audio.play().catch(()=>{});
-  tg?.HapticFeedback?.impactOccurred('light');
-}
-function closePlayer(){ $('player').className=''; }
-$('close').onclick = closePlayer;
-
-async function countPlay(){
-  const t = tracks[current];
-  if(!t || countedFor === t.id) return;
-  countedFor = t.id;
-  try{
-    const r = await fetch(`/api/tracks/${t.id}/play`, {method:'POST', headers:{'x-init-data':initData}});
-    if(r.ok){ const d = await r.json(); t.plays = d.plays;
-      $('pPlays').textContent = levelName(t.plays);
-      const l = level(t.plays);
-      $('player').className='open lvl'+l;
-      $('lvlBar').style.width = (l===4?100:Math.round(t.plays/NEXT[l]*100)) + '%';
-      render(); }
-  }catch{}
-}
-audio.addEventListener('play', ()=>{ $('playBtn').innerHTML = PAUSE; countPlay(); });
-audio.addEventListener('pause', ()=>{ $('playBtn').innerHTML = PLAY; });
-audio.addEventListener('ended', ()=> step(1));
-audio.addEventListener('timeupdate', ()=>{
-  if(!scrubbing){ $('cur').textContent = fmt(audio.currentTime); paintWave(); }
-  $('dur').textContent = fmt(audio.duration);
+audios.forEach(a => {
+  a.addEventListener('play', () => { if (a === activeAudio()) { countPlay(); syncPlayerUI(); } });
+  a.addEventListener('pause', () => { if (a === activeAudio()) syncPlayerUI(); });
+  a.addEventListener('loadedmetadata', () => {
+    if (a !== activeAudio()) return;
+    $('dur').textContent = fmt(a.duration); paintWave();
+    const t = currentTrack();
+    if (t && a.duration && Math.abs((t.duration || 0) - a.duration) > 2) {
+      t.duration = Math.round(a.duration);
+      api('/api/tracks/' + t.id, { method: 'PATCH', body: JSON.stringify({ duration: t.duration }) }).catch(() => {});
+    }
+  });
+  a.addEventListener('timeupdate', () => {
+    if (a !== activeAudio()) return;
+    if (!scrubbing) {
+      $('cur').textContent = fmt(a.currentTime);
+      $('dur').textContent = fmt(a.duration);
+      paintWave(); paintLyrics3(); paintKaraoke(true);
+    }
+    // DJ: завчасний crossfade до наступного
+    if (djOn && !crossfading && a.duration && queue.length > 1 &&
+        a.duration - a.currentTime <= djSecs && a.duration - a.currentTime > djSecs - .4) {
+      step(1);
+    }
+  });
+  a.addEventListener('ended', () => {
+    if (a !== activeAudio() || crossfading) return;
+    if (repeat) { a.currentTime = 0; a.play().catch(() => {}); }
+    else step(1);
+  });
 });
-audio.addEventListener('loadedmetadata', ()=>{ $('dur').textContent = fmt(audio.duration); paintWave(); });
-$('playBtn').onclick = ()=> audio.paused ? audio.play() : audio.pause();
-function step(d){
-  if(!tracks.length) return;
-  openPlayer((current + d + tracks.length) % tracks.length);
+
+/* ---------- Караоке ---------- */
+function lyricLines(t) {
+  if (!t?.lyrics) return [];
+  const synced = [];
+  for (const raw of (t.lyrics.synced || '').split('\n')) {
+    const m = /\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/.exec(raw);
+    if (m) synced.push({ t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() });
+  }
+  if (synced.length) return synced.sort((a, b) => a.t - b.t);
+  const plain = (t.lyrics.plain || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const dur = t.duration || activeAudio().duration || plain.length * 4;
+  return plain.map((text, i) => ({ t: plain.length ? dur * i / plain.length : 0, text }));
 }
-$('next').onclick = ()=>step(1);
-$('prev').onclick = ()=>step(-1);
-$('delBtn').onclick = async ()=>{
-  const t = tracks[current]; if(!t) return;
-  if(!confirm('Видалити «'+t.title+'» з колекції?')) return;
-  await fetch(`/api/tracks/${t.id}`, {method:'DELETE', headers:{'x-init-data':initData}});
-  audio.pause(); closePlayer(); load();
-};
+function currentLineIdx(lines) {
+  const now = activeAudio().currentTime || 0;
+  let idx = -1;
+  lines.forEach((l, i) => { if (now >= l.t) idx = i; });
+  return idx;
+}
+function toggleLyrics() {
+  lyricsVisible = !lyricsVisible;
+  syncPlayerUI();
+}
+function paintLyrics3() {
+  const t = currentTrack();
+  const box = $('lyr3');
+  if (!lyricsVisible) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const lines = lyricLines(t);
+  if (!lines.length) {
+    box.innerHTML = `<div class="l">${T('noLyrics')}</div>`;
+    return;
+  }
+  const idx = Math.max(0, currentLineIdx(lines));
+  const tr = karaokeLang ? (t.translations?.[karaokeLang] || []) : [];
+  const row = i => lines[i] ? `<div class="l ${i === idx ? 'cur' : ''}">${esc(lines[i].text) || '···'}</div>` +
+    (i === idx && tr[i] ? `<div class="tr">${esc(tr[i])}</div>` : '') : '<div class="l">&nbsp;</div>';
+  box.innerHTML = row(idx - 1) + row(idx) + row(idx + 1);
+}
+let kFollow = true, kTouch = null;
+function openKaraoke() {
+  if (!currentTrack()) return;
+  $('karaoke').className = 'open';
+  $('kLang').value = karaokeLang;
+  $('kJump').textContent = T('toCurrent');
+  buildKaraoke();
+  kFollow = true;
+  requestAnimationFrame(() => paintKaraoke(true));
+}
+function closeKaraoke() { $('karaoke').className = ''; }
+function buildKaraoke() {
+  const t = currentTrack(); if (!t) return;
+  $('kTitle').textContent = t.title;
+  $('kArtist').textContent = t.artist;
+  const lines = lyricLines(t);
+  const tr = karaokeLang ? (t.translations?.[karaokeLang] || []) : [];
+  $('kScroll').innerHTML = lines.length
+    ? lines.map((l, i) => `<div class="kLine" data-i="${i}">${esc(l.text) || '···'}${tr[i] ? `<span class="tr">${esc(tr[i])}</span>` : ''}</div>`).join('')
+    : `<div class="kLine">${T('noLyrics')}</div>`;
+  [...$('kScroll').querySelectorAll('.kLine')].forEach(el => {
+    el.addEventListener('click', () => {
+      if (kTouch && kTouch.moved) return; // свайп — не тап
+      const i = Number(el.dataset.i);
+      const line = lyricLines(currentTrack())[i];
+      if (line) { seekTo(line.t + .05); kFollow = true; $('kJump').style.display = 'none'; paintKaraoke(true); }
+    });
+  });
+  paintKaraoke(false);
+}
+function paintKaraoke(allowScroll) {
+  if (!$('karaoke').classList.contains('open')) return;
+  const lines = lyricLines(currentTrack());
+  const idx = currentLineIdx(lines);
+  const els = $('kScroll').querySelectorAll('.kLine');
+  els.forEach((el, i) => el.classList.toggle('cur', i === idx));
+  if (allowScroll && kFollow && idx >= 0 && els[idx]) {
+    const sc = $('kScroll');
+    sc.scrollTo({ top: els[idx].offsetTop - sc.clientHeight * .38, behavior: 'smooth' });
+  }
+}
+function jumpToCurrent() {
+  kFollow = true;
+  $('kJump').style.display = 'none';
+  paintKaraoke(true);
+}
+async function setKaraokeLang(langCode) {
+  karaokeLang = langCode;
+  localStorage.setItem('stikr-karaoke-lang', langCode);
+  const t = currentTrack();
+  if (langCode && t && !(t.translations?.[langCode]?.length)) {
+    toast('Перекладаємо текст…');
+    try {
+      const d = await api('/api/tracks/' + t.id + '/translate', { method: 'POST', body: JSON.stringify({ lang: langCode }) });
+      t.translations = { ...(t.translations || {}), [langCode]: d.lines };
+    } catch { toast('Переклад не вдався'); }
+  }
+  buildKaraoke(); paintLyrics3(); paintKaraoke(true);
+}
+/* Ручне гортання караоке: дотик одразу вимикає автоскрол і скасовує анімацію */
+const kScrollEl = $('kScroll');
+kScrollEl.addEventListener('touchstart', e => {
+  kTouch = { y: e.touches[0].clientY, moved: false };
+  if (kFollow) { kFollow = false; $('kJump').style.display = 'block'; }
+  kScrollEl.scrollTo({ top: kScrollEl.scrollTop, behavior: 'auto' });
+}, { passive: true });
+kScrollEl.addEventListener('touchmove', e => {
+  if (kTouch && Math.abs(e.touches[0].clientY - kTouch.y) > 8) kTouch.moved = true;
+}, { passive: true });
+kScrollEl.addEventListener('touchend', () => setTimeout(() => kTouch = null, 350));
+kScrollEl.addEventListener('wheel', () => {
+  if (kFollow) { kFollow = false; $('kJump').style.display = 'block'; }
+}, { passive: true });
+
+syncPlayerUI();
 load();
 </script>
 </body>
