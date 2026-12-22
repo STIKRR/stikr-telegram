@@ -6,76 +6,164 @@
 <title>STIKR</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root{--lime:#b6f09c;--lime2:#8ee63f;--bg:#0a0a0a;--card:#161616;--muted:#9a9a9a}
+  :root{--lime:#c6ff4a;--lime2:#9be815;--bg:#0b0b0b;--muted:#a7a7a7;--gold:#ffd94a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,system-ui,'Segoe UI',Roboto,sans-serif;padding:16px 16px 120px}
-  h1{font-size:44px;font-weight:900;letter-spacing:-1px;margin:8px 0 0;text-transform:uppercase}
-  h1 span{color:var(--lime2)}
-  .hand{font-family:'Comic Sans MS','Segoe Print',cursive;color:var(--lime);font-size:17px;margin:2px 0 18px;transform:rotate(-1deg)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
-  .sticker{background:var(--card);border-radius:18px;padding:10px;cursor:pointer;position:relative}
-  .sticker:nth-child(odd){transform:rotate(-1.2deg)} .sticker:nth-child(even){transform:rotate(1deg)}
+  html,body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,system-ui,'Segoe UI',Roboto,sans-serif}
+  body{padding:calc(10px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+  main{position:relative;z-index:1;max-width:520px;margin:0 auto}
+  /* Шапка як стріт-постер */
+  .top{display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-size:64px;line-height:.9;font-weight:900;letter-spacing:-2.5px;margin:2px 0 0;text-transform:uppercase}
+  h1 span{color:var(--lime)}
+  .hand{font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:var(--lime);font-size:16px;transform:rotate(-2deg);margin:6px 0 0 4px}
+  .hand svg{vertical-align:-3px;margin-left:4px}
+  .smiley{width:64px;height:64px;flex:none;transform:rotate(9deg);margin-top:2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+  /* Фольговий пак / прогрес колекції */
+  .pack{margin:20px 0 6px;border:1.5px solid #2c2c2c;border-radius:18px;padding:14px 16px;position:relative;overflow:hidden;
+    background:linear-gradient(115deg,#171717 0%,#101010 45%,#1b1f12 75%,#111 100%)}
+  .pack::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(198,255,74,.13) 50%,transparent 65%);
+    transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
+  @keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+  .pack b{font-size:15px;letter-spacing:.4px;text-transform:uppercase}
+  .pack .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .bar{height:9px;background:#262626;border-radius:99px;margin-top:12px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:99px;transition:width .6s}
+  .pack .nums{display:flex;justify-content:space-between;color:var(--lime);font-weight:800;font-size:13px;margin-top:8px}
+  /* Стіна наліпок */
+  .wall{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;margin-top:26px}
+  .sticker{cursor:pointer;position:relative}
+  .sticker:nth-child(odd){transform:rotate(-1.6deg)}
+  .sticker:nth-child(even){transform:rotate(1.3deg) translateY(14px)}
+  .diecut{background:#f4f4f0;padding:7px;border-radius:20px 24px 19px 25px/24px 19px 25px 20px;
+    box-shadow:0 14px 30px rgba(0,0,0,.6);position:relative}
   .cover{aspect-ratio:1;border-radius:14px 18px 13px 19px/18px 13px 19px 14px;overflow:hidden;position:relative;
-    display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:rgba(255,255,255,.9);
-    border:2px solid #555;animation:breathe 3.2s ease-in-out infinite}
+    display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:rgba(255,255,255,.92)}
   .cover img{width:100%;height:100%;object-fit:cover;display:block}
-  @keyframes breathe{0%,100%{border-radius:14px 18px 13px 19px/18px 13px 19px 14px}50%{border-radius:18px 13px 19px 14px/13px 19px 14px 18px}}
-  .lvl0 .cover{border-color:#666;border-width:1.5px;filter:saturate(.6)}
-  .lvl1 .cover{border-color:var(--lime2);border-width:3px}
-  .lvl2 .cover{border-color:var(--lime2);border-width:3px;box-shadow:0 0 0 3px #0a0a0a,0 0 0 6px var(--lime2)}
-  .lvl3 .cover{border-color:var(--lime2);border-width:4px;box-shadow:0 0 18px rgba(142,230,63,.55)}
-  .lvl4 .cover{border:4px solid transparent;background-clip:padding-box;box-shadow:0 0 24px rgba(255,215,0,.5);
-    outline:3px solid #ffd700;outline-offset:2px}
-  .badge{position:absolute;top:6px;right:6px;background:#000;color:var(--lime);font-size:11px;font-weight:800;
-    padding:3px 8px;border-radius:99px;transform:rotate(3deg)}
-  .lvl4 .badge{background:linear-gradient(90deg,#ffd700,var(--lime2));color:#000}
-  .title{font-weight:800;font-size:16px;margin:10px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .artist{color:var(--muted);font-size:13px;margin:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .plays{color:var(--lime);font-size:12px;margin:4px 2px 0;font-weight:700}
-  .empty{text-align:center;color:var(--muted);padding:60px 20px;line-height:1.6}
-  .empty b{color:#fff;font-size:20px}
-  /* Плеєр */
-  #player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;
-    padding:calc(12px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+  .contour{position:absolute;inset:-5px;pointer-events:none;animation:breath 3.4s ease-in-out infinite}
+  .contour path{fill:none;stroke-linecap:round}
+  @keyframes breath{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.018) rotate(.4deg)}}
+  .lvl0 .contour path{stroke:#8a8a8a;stroke-width:2;stroke-dasharray:1 0;opacity:.8}
+  .lvl0 .cover{filter:saturate(.55) brightness(.92)}
+  .lvl1 .contour path{stroke:var(--lime);stroke-width:3.5}
+  .lvl2 .contour path{stroke:var(--lime);stroke-width:3.5}
+  .lvl2 .contour .p2{stroke-width:2;opacity:.85}
+  .lvl3 .contour path{stroke:var(--lime);stroke-width:5;filter:drop-shadow(0 0 7px rgba(198,255,74,.8))}
+  .lvl4 .contour path{stroke:url(#foil);stroke-width:5.5;filter:drop-shadow(0 0 10px rgba(255,217,74,.75))}
+  .lvl4 .diecut{background:linear-gradient(130deg,#fff8d6,#f4f4f0 40%,#ffe98a 70%,#f4f4f0)}
+  .doodle{position:absolute;z-index:2;pointer-events:none}
+  .badge{position:absolute;top:-9px;right:-4px;z-index:3;background:#000;color:var(--lime);font-size:11px;font-weight:900;
+    letter-spacing:.6px;padding:4px 10px;border-radius:99px;transform:rotate(4deg);border:1.5px solid var(--lime)}
+  .lvl4 .badge{background:linear-gradient(90deg,var(--gold),var(--lime));color:#000;border-color:#000}
+  .title{font-weight:900;font-size:17px;margin:12px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+  .artist{color:var(--muted);font-size:13.5px;margin:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plays{color:var(--lime);font-size:12.5px;margin:5px 2px 0;font-weight:800}
+  .plays .dim{color:#6f6f6f;font-weight:600}
+  .slot{border:2px dashed #333;border-radius:20px;aspect-ratio:.86;display:flex;flex-direction:column;gap:8px;
+    align-items:center;justify-content:center;color:#666;font-size:13px;text-align:center;padding:14px;transform:rotate(1deg)}
+  .slot b{color:#999;font-size:15px}
+  .empty{text-align:center;color:var(--muted);padding:54px 22px;line-height:1.65}
+  .empty b{color:#fff;font-size:22px;font-weight:900}
+  .hint{color:#777;font-size:13px;text-align:center;margin-top:34px}
+  .hint b{color:var(--lime)}
+  /* Плеєр: один екран, нічого не ховається */
+  #player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;overflow:hidden;
+    padding:calc(10px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom))}
   #player.open{display:flex}
-  #close{align-self:flex-start;background:#222;color:#fff;border:0;border-radius:99px;width:42px;height:42px;font-size:20px;cursor:pointer}
-  #pCover{width:min(72vw,320px);aspect-ratio:1;margin:14px auto;border-radius:20px 26px 19px 27px/26px 19px 27px 20px;
-    overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;
-    border:3px solid var(--lime2);animation:breathe 3.2s ease-in-out infinite;position:relative}
-  #pCover img{width:100%;height:100%;object-fit:cover}
-  #pTitle{font-size:30px;font-weight:900;text-align:center;margin:6px 0 0}
-  #pArtist{color:var(--muted);text-align:center;font-size:17px;margin:4px 0}
-  #pPlays{color:var(--lime);text-align:center;font-weight:700;font-size:14px}
-  #seek{width:100%;accent-color:var(--lime2);margin:22px 0 4px;height:32px}
-  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
-  .controls{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:18px}
-  .controls button{background:none;border:0;color:#fff;cursor:pointer}
-  #playBtn{width:78px;height:78px;border-radius:50%;background:var(--lime2);color:#000;font-size:30px;font-weight:900}
-  .skip{font-size:34px}
-  #delBtn{margin:26px auto 0;background:none;border:1px solid #333;color:#888;border-radius:99px;padding:8px 18px;cursor:pointer}
+  #player::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .pTop{display:flex;justify-content:space-between;align-items:center;position:relative}
+  #close{background:#1d1d1d;color:#fff;border:1px solid #2e2e2e;border-radius:99px;width:42px;height:42px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center}
+  .now{font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:var(--lime);font-size:16px;transform:rotate(-2deg)}
+  #pWrap{width:min(66vw,300px);margin:16px auto 4px;position:relative;transform:rotate(-1.4deg)}
+  #pCover{aspect-ratio:1;border-radius:16px 20px 15px 21px/20px 15px 21px 16px;overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center;font-size:104px;font-weight:900}
+  #pCover img{width:100%;height:100%;object-fit:cover;display:block}
+  #pTitle{font-size:29px;font-weight:900;text-align:center;margin:14px 0 0;letter-spacing:-.5px;line-height:1.12;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #pArtist{color:var(--muted);text-align:center;font-size:16.5px;margin:5px 0 0}
+  #pPlays{color:var(--lime);text-align:center;font-weight:800;font-size:13.5px;margin-top:8px}
+  .lvlbar{height:6px;background:#262626;border-radius:99px;margin:10px 6px 0;overflow:hidden}
+  .lvlbar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:99px}
+  #wave{display:flex;align-items:center;gap:3px;height:52px;margin:18px 2px 2px;cursor:pointer;touch-action:none;position:relative}
+  #wave i{flex:1;background:#3a3a3a;border-radius:3px;min-height:6px;pointer-events:none}
+  #wave i.on{background:var(--lime)}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .controls{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:14px;position:relative}
+  .controls button{background:none;border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px}
+  #playBtn{width:76px;height:76px;border-radius:50%;background:var(--lime);color:#000;box-shadow:0 10px 28px rgba(198,255,74,.28)}
+  #delBtn{margin:16px auto 0;background:none;border:1px solid #2e2e2e;color:#888;border-radius:99px;padding:8px 18px;cursor:pointer;font-size:13.5px;position:relative}
+  @media (prefers-reduced-motion:reduce){.contour,.pack::after{animation:none}}
 </style>
 </head>
 <body>
-<h1>STIKR<span>.</span></h1>
-<div class="hand">відклей і грай</div>
-<div id="list" class="grid"></div>
-<div id="empty" class="empty" style="display:none">
-  <b>Колекція порожня</b><br>
-  Перешли трек боту з будь-якого чату чи каналу —<br>він зʼявиться тут наліпкою.
-</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffd94a"/><stop offset=".5" stop-color="#c6ff4a"/><stop offset="1" stop-color="#ffb84a"/>
+  </linearGradient>
+</defs></svg>
+<main>
+  <div class="top">
+    <div>
+      <h1>STIKR<span>.</span></h1>
+      <div class="hand">свіжі наліпки щодня
+        <svg width="26" height="14" viewBox="0 0 26 14"><path d="M1 3 C8 10, 16 11, 23 7 M18 3 L24 7 L19 12" fill="none" stroke="#c6ff4a" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <svg class="smiley" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#c6ff4a" stroke="#f4f4f0" stroke-width="7"/>
+      <circle cx="36" cy="42" r="5.5" fill="#0b0b0b"/><circle cx="64" cy="42" r="5.5" fill="#0b0b0b"/>
+      <path d="M30 60 Q50 78 70 60" fill="none" stroke="#0b0b0b" stroke-width="6" stroke-linecap="round"/></svg>
+  </div>
+
+  <div class="pack">
+    <b>Колекція наліпок</b>
+    <div class="sub">Слухай трек 10 / 25 / 50 / 100 разів — контур прокачується до фольги</div>
+    <div class="bar"><i id="packBar" style="width:0%"></i></div>
+    <div class="nums"><span id="packCount">0 треків</span><span id="packFoil">0 LEGENDARY</span></div>
+  </div>
+
+  <div id="list" class="wall"></div>
+  <div id="empty" class="empty" style="display:none">
+    <b>Колекція порожня</b><br>
+    Перешли трек боту з будь-якого чату чи каналу —<br>він зʼявиться тут наліпкою.
+  </div>
+  <div class="hint" id="hint" style="display:none">Тисни на наліпку — <b>трек відкриється на весь екран</b></div>
+</main>
 
 <div id="player">
-  <button id="close" aria-label="Закрити">↓</button>
-  <div id="pCover"></div>
+  <div class="pTop">
+    <button id="close" aria-label="Закрити">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 9 L12 17 L20 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="now">зараз крутиться
+      <svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px"><path d="M12 20s-7-4.6-9.3-9C1.2 7.9 3.2 4.5 6.6 4.5c2 0 3.4 1.1 5.4 3.2 2-2.1 3.4-3.2 5.4-3.2 3.4 0 5.4 3.4 3.9 6.5C19 15.4 12 20 12 20z" fill="none" stroke="#c6ff4a" stroke-width="2"/></svg>
+    </div>
+    <div style="width:42px"></div>
+  </div>
+  <div id="pWrap">
+    <div class="diecut"><div id="pCover"></div></div>
+    <svg class="contour" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M14 4 C34 1, 66 2, 86 5 C96 7, 98 16, 97 34 C98 58, 97 80, 93 91 C90 97, 78 98, 58 97 C36 98, 16 97, 8 93 C2 89, 3 74, 3 52 C2 30, 4 12, 14 4 Z"/>
+      <path class="p2" d="M16 8 C36 5, 64 6, 84 9 C92 11, 94 19, 93 36 C94 58, 93 78, 89 87 C86 92, 76 93, 58 92 C38 93, 20 92, 12 89 C7 85, 7 72, 7 52 C6 32, 8 15, 16 8 Z" style="display:none"/>
+    </svg>
+    <div class="badge" id="pBadge" style="display:none"></div>
+  </div>
   <div id="pTitle"></div>
   <div id="pArtist"></div>
   <div id="pPlays"></div>
-  <input id="seek" type="range" min="0" max="1000" value="0">
+  <div class="lvlbar"><i id="lvlBar" style="width:0%"></i></div>
+  <div id="wave"></div>
   <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
   <div class="controls">
-    <button class="skip" id="prev" aria-label="Попередній">⏮</button>
-    <button id="playBtn" aria-label="Грати">▶</button>
-    <button class="skip" id="next" aria-label="Наступний">⏭</button>
+    <button id="prev" aria-label="Попередній">
+      <svg width="34" height="34" viewBox="0 0 24 24"><path d="M6 5v14M19 5 L9 12 L19 19 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="playBtn" aria-label="Грати"></button>
+    <button id="next" aria-label="Наступний">
+      <svg width="34" height="34" viewBox="0 0 24 24"><path d="M18 5v14M5 5 L15 12 L5 19 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
   </div>
   <button id="delBtn">Видалити трек</button>
 </div>
@@ -88,22 +176,45 @@ const initData = tg?.initData || '';
 const $ = id => document.getElementById(id);
 let tracks = [], current = -1, countedFor = null;
 const audio = $('audio');
+const PLAY = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20 Z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg>';
+const PAUSE = '<svg width="28" height="28" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.6" fill="#000"/><rect x="14" y="4" width="5" height="16" rx="1.6" fill="#000"/></svg>';
+$('playBtn').innerHTML = PLAY;
 
 function level(plays){ return plays>=100?4 : plays>=50?3 : plays>=25?2 : plays>=10?1 : 0; }
+const NEXT = [10,25,50,100,100];
 function levelName(plays){
   const l = level(plays);
-  if(l===4) return 'LEGENDARY';
-  if(l===3) return 'RARE · ще '+(100-plays)+' до LEGENDARY';
-  const next=[10,25,50][l];
-  return plays+' прослуховувань · ще '+(next-plays)+' до рівня '+(l+1);
+  if(l===4) return 'LEGENDARY · '+plays+' прослуховувань';
+  const names=['олівець','маркер','подвійний контур','RARE'];
+  return plays+' прослуховувань · '+names[l]+' · ще '+(NEXT[l]-plays)+' до наступного рівня';
 }
 function hue(str){ let h=0; for(const c of str) h=(h*31+c.charCodeAt(0))%360; return h; }
 function coverHTML(t){
   if(t.coverUrl) return `<img src="${t.coverUrl}" alt="">`;
   const h=hue(t.artist+t.title);
-  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,hsl(${h},70%,32%),hsl(${(h+70)%360},75%,18%))">${(t.title[0]||'S').toUpperCase()}</div>`;
+  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 20% 15%,hsl(${h},75%,42%),hsl(${(h+80)%360},80%,16%) 70%)">${escapeHtml((t.title[0]||'S').toUpperCase())}</div>`;
+}
+function contourSVG(l){
+  return `<svg class="contour" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <path d="M14 4 C34 1, 66 2, 86 5 C96 7, 98 16, 97 34 C98 58, 97 80, 93 91 C90 97, 78 98, 58 97 C36 98, 16 97, 8 93 C2 89, 3 74, 3 52 C2 30, 4 12, 14 4 Z"/>
+    ${l>=2?'<path class="p2" d="M16 8 C36 5, 64 6, 84 9 C92 11, 94 19, 93 36 C94 58, 93 78, 89 87 C86 92, 76 93, 58 92 C38 93, 20 92, 12 89 C7 85, 7 72, 7 52 C6 32, 8 15, 16 8 Z"/>':''}
+  </svg>`;
+}
+function doodleSVG(l){
+  if(l<2) return '';
+  const smiley = `<svg class="doodle" style="right:-10px;bottom:-12px;width:44px;height:44px;transform:rotate(10deg)" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="43" fill="#c6ff4a" stroke="#f4f4f0" stroke-width="8"/>
+    <circle cx="36" cy="42" r="6" fill="#0b0b0b"/><circle cx="64" cy="42" r="6" fill="#0b0b0b"/>
+    <path d="M30 60 Q50 78 70 60" fill="none" stroke="#0b0b0b" stroke-width="7" stroke-linecap="round"/></svg>`;
+  const stars = l>=3 ? `<svg class="doodle" style="left:-8px;top:-12px;width:52px;height:30px" viewBox="0 0 60 34">
+    <path d="M12 2 L15 11 L24 11 L17 17 L19 26 L12 20 L5 26 L7 17 L0 11 L9 11 Z" fill="${l===4?'#ffd94a':'#c6ff4a'}"/>
+    <path d="M42 8 L44.5 15 L52 15 L46 19.5 L48 27 L42 22.5 L36 27 L38 19.5 L32 15 L39.5 15 Z" fill="#f4f4f0"/></svg>` : '';
+  const crown = l===4 ? `<svg class="doodle" style="left:50%;top:-24px;width:46px;height:30px;transform:translateX(-50%) rotate(-4deg)" viewBox="0 0 60 36">
+    <path d="M4 30 L8 10 L20 22 L30 6 L40 22 L52 10 L56 30 Z" fill="#ffd94a" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"/></svg>` : '';
+  return smiley + stars + crown;
 }
 function fmt(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 async function load(){
   const r = await fetch('/api/tracks', {headers:{'x-init-data':initData}});
@@ -114,24 +225,67 @@ async function load(){
 }
 function render(){
   $('empty').style.display = tracks.length ? 'none' : 'block';
-  $('list').innerHTML = tracks.map((t,i)=>`
-    <div class="sticker lvl${level(t.plays)}" onclick="openPlayer(${i})">
-      <div class="cover">${coverHTML(t)}${level(t.plays)>=3?`<div class="badge">${level(t.plays)===4?'LEGENDARY':'RARE'}</div>`:''}</div>
+  $('hint').style.display = tracks.length ? 'block' : 'none';
+  const foil = tracks.filter(t=>level(t.plays)===4).length;
+  $('packCount').textContent = tracks.length + (tracks.length===1?' трек':' треків');
+  $('packFoil').textContent = foil + ' LEGENDARY';
+  $('packBar').style.width = (tracks.length ? Math.round(foil/tracks.length*100) : 0) + '%';
+  const cards = tracks.map((t,i)=>{
+    const l = level(t.plays);
+    return `<div class="sticker lvl${l}" onclick="openPlayer(${i})">
+      <div class="diecut"><div class="cover">${coverHTML(t)}</div>${contourSVG(l)}${doodleSVG(l)}
+      ${l>=3?`<div class="badge">${l===4?'LEGENDARY':'RARE'}</div>`:''}</div>
       <div class="title">${escapeHtml(t.title)}</div>
       <div class="artist">${escapeHtml(t.artist)}</div>
-      <div class="plays">${t.plays} ▶ · рівень ${level(t.plays)}/4</div>
-    </div>`).join('');
+      <div class="plays">${t.plays} прослуховувань <span class="dim">· ${l===4?'фольга':t.plays+'/'+NEXT[l]}</span></div>
+    </div>`;
+  }).join('');
+  const slot = tracks.length ? `<div class="slot"><b>місце для нової наліпки</b>перешли ще трек боту</div>` : '';
+  $('list').innerHTML = cards + slot;
 }
-function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* Хвиля-перемотка пальцем */
+const BARS = 42;
+$('wave').innerHTML = Array.from({length:BARS},(_,i)=>{
+  const h = 14 + Math.round(34*Math.abs(Math.sin(i*1.7)*.6 + Math.sin(i*.53)*.4));
+  return `<i style="height:${h}px"></i>`;
+}).join('');
+function paintWave(){
+  const p = audio.duration ? audio.currentTime/audio.duration : 0;
+  [...$('wave').children].forEach((b,i)=> b.className = i/BARS <= p ? 'on' : '');
+}
+let scrubbing = false;
+function scrubTo(e){
+  if(!audio.duration) return;
+  const r = $('wave').getBoundingClientRect();
+  const x = (e.touches ? e.touches[0].clientX : e.clientX);
+  const p = Math.min(1, Math.max(0, (x - r.left)/r.width));
+  audio.currentTime = p * audio.duration;
+  $('cur').textContent = fmt(audio.currentTime);
+  paintWave();
+}
+$('wave').addEventListener('touchstart', e=>{ scrubbing=true; scrubTo(e); e.preventDefault(); }, {passive:false});
+$('wave').addEventListener('touchmove', e=>{ if(scrubbing){ scrubTo(e); e.preventDefault(); } }, {passive:false});
+$('wave').addEventListener('touchend', ()=> scrubbing=false);
+$('wave').addEventListener('mousedown', e=>{ scrubbing=true; scrubTo(e); });
+window.addEventListener('mousemove', e=>{ if(scrubbing) scrubTo(e); });
+window.addEventListener('mouseup', ()=> scrubbing=false);
 
 function openPlayer(i){
   current = i; countedFor = null;
-  const t = tracks[i];
-  $('player').className = 'open lvl'+level(t.plays);
+  const t = tracks[i], l = level(t.plays);
+  $('player').className = 'open lvl'+l;
   $('pCover').innerHTML = coverHTML(t);
+  $('pWrap').querySelector('.contour').outerHTML = contourSVG(l);
+  $('pWrap').querySelectorAll('.doodle').forEach(d=>d.remove());
+  $('pWrap').insertAdjacentHTML('beforeend', doodleSVG(l));
+  const badge = $('pBadge');
+  if(l>=3){ badge.style.display='block'; badge.textContent = l===4?'LEGENDARY':'RARE'; }
+  else badge.style.display='none';
   $('pTitle').textContent = t.title;
   $('pArtist').textContent = t.artist;
   $('pPlays').textContent = levelName(t.plays);
+  $('lvlBar').style.width = (l===4?100:Math.round(t.plays/NEXT[l]*100)) + '%';
   audio.src = t.audioUrl;
   audio.play().catch(()=>{});
   tg?.HapticFeedback?.impactOccurred('light');
@@ -145,22 +299,22 @@ async function countPlay(){
   countedFor = t.id;
   try{
     const r = await fetch(`/api/tracks/${t.id}/play`, {method:'POST', headers:{'x-init-data':initData}});
-    if(r.ok){ const d = await r.json(); t.plays = d.plays; $('pPlays').textContent = levelName(t.plays);
-      $('player').className='open lvl'+level(t.plays); render(); }
+    if(r.ok){ const d = await r.json(); t.plays = d.plays;
+      $('pPlays').textContent = levelName(t.plays);
+      const l = level(t.plays);
+      $('player').className='open lvl'+l;
+      $('lvlBar').style.width = (l===4?100:Math.round(t.plays/NEXT[l]*100)) + '%';
+      render(); }
   }catch{}
 }
-audio.addEventListener('play', ()=>{ $('playBtn').textContent='❚❚'; countPlay(); });
-audio.addEventListener('pause', ()=>{ $('playBtn').textContent='▶'; });
+audio.addEventListener('play', ()=>{ $('playBtn').innerHTML = PAUSE; countPlay(); });
+audio.addEventListener('pause', ()=>{ $('playBtn').innerHTML = PLAY; });
 audio.addEventListener('ended', ()=> step(1));
 audio.addEventListener('timeupdate', ()=>{
-  if(audio.duration) $('seek').value = Math.round(audio.currentTime/audio.duration*1000);
-  $('cur').textContent = fmt(audio.currentTime);
+  if(!scrubbing){ $('cur').textContent = fmt(audio.currentTime); paintWave(); }
   $('dur').textContent = fmt(audio.duration);
 });
-audio.addEventListener('loadedmetadata', ()=>{ $('dur').textContent = fmt(audio.duration); });
-$('seek').addEventListener('input', e=>{
-  if(audio.duration) audio.currentTime = e.target.value/1000*audio.duration;
-});
+audio.addEventListener('loadedmetadata', ()=>{ $('dur').textContent = fmt(audio.duration); paintWave(); });
 $('playBtn').onclick = ()=> audio.paused ? audio.play() : audio.pause();
 function step(d){
   if(!tracks.length) return;
