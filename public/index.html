@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STIKR</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--lime:#b6f09c;--lime2:#8ee63f;--bg:#0a0a0a;--card:#161616;--muted:#9a9a9a}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,system-ui,'Segoe UI',Roboto,sans-serif;padding:16px 16px 120px}
+  h1{font-size:44px;font-weight:900;letter-spacing:-1px;margin:8px 0 0;text-transform:uppercase}
+  h1 span{color:var(--lime2)}
+  .hand{font-family:'Comic Sans MS','Segoe Print',cursive;color:var(--lime);font-size:17px;margin:2px 0 18px;transform:rotate(-1deg)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+  .sticker{background:var(--card);border-radius:18px;padding:10px;cursor:pointer;position:relative}
+  .sticker:nth-child(odd){transform:rotate(-1.2deg)} .sticker:nth-child(even){transform:rotate(1deg)}
+  .cover{aspect-ratio:1;border-radius:14px 18px 13px 19px/18px 13px 19px 14px;overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:rgba(255,255,255,.9);
+    border:2px solid #555;animation:breathe 3.2s ease-in-out infinite}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  @keyframes breathe{0%,100%{border-radius:14px 18px 13px 19px/18px 13px 19px 14px}50%{border-radius:18px 13px 19px 14px/13px 19px 14px 18px}}
+  .lvl0 .cover{border-color:#666;border-width:1.5px;filter:saturate(.6)}
+  .lvl1 .cover{border-color:var(--lime2);border-width:3px}
+  .lvl2 .cover{border-color:var(--lime2);border-width:3px;box-shadow:0 0 0 3px #0a0a0a,0 0 0 6px var(--lime2)}
+  .lvl3 .cover{border-color:var(--lime2);border-width:4px;box-shadow:0 0 18px rgba(142,230,63,.55)}
+  .lvl4 .cover{border:4px solid transparent;background-clip:padding-box;box-shadow:0 0 24px rgba(255,215,0,.5);
+    outline:3px solid #ffd700;outline-offset:2px}
+  .badge{position:absolute;top:6px;right:6px;background:#000;color:var(--lime);font-size:11px;font-weight:800;
+    padding:3px 8px;border-radius:99px;transform:rotate(3deg)}
+  .lvl4 .badge{background:linear-gradient(90deg,#ffd700,var(--lime2));color:#000}
+  .title{font-weight:800;font-size:16px;margin:10px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .artist{color:var(--muted);font-size:13px;margin:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plays{color:var(--lime);font-size:12px;margin:4px 2px 0;font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:60px 20px;line-height:1.6}
+  .empty b{color:#fff;font-size:20px}
+  /* Плеєр */
+  #player{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;
+    padding:calc(12px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+  #player.open{display:flex}
+  #close{align-self:flex-start;background:#222;color:#fff;border:0;border-radius:99px;width:42px;height:42px;font-size:20px;cursor:pointer}
+  #pCover{width:min(72vw,320px);aspect-ratio:1;margin:14px auto;border-radius:20px 26px 19px 27px/26px 19px 27px 20px;
+    overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;
+    border:3px solid var(--lime2);animation:breathe 3.2s ease-in-out infinite;position:relative}
+  #pCover img{width:100%;height:100%;object-fit:cover}
+  #pTitle{font-size:30px;font-weight:900;text-align:center;margin:6px 0 0}
+  #pArtist{color:var(--muted);text-align:center;font-size:17px;margin:4px 0}
+  #pPlays{color:var(--lime);text-align:center;font-weight:700;font-size:14px}
+  #seek{width:100%;accent-color:var(--lime2);margin:22px 0 4px;height:32px}
+  .times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+  .controls{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:18px}
+  .controls button{background:none;border:0;color:#fff;cursor:pointer}
+  #playBtn{width:78px;height:78px;border-radius:50%;background:var(--lime2);color:#000;font-size:30px;font-weight:900}
+  .skip{font-size:34px}
+  #delBtn{margin:26px auto 0;background:none;border:1px solid #333;color:#888;border-radius:99px;padding:8px 18px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>STIKR<span>.</span></h1>
+<div class="hand">відклей і грай</div>
+<div id="list" class="grid"></div>
+<div id="empty" class="empty" style="display:none">
+  <b>Колекція порожня</b><br>
+  Перешли трек боту з будь-якого чату чи каналу —<br>він зʼявиться тут наліпкою.
+</div>
+
+<div id="player">
+  <button id="close" aria-label="Закрити">↓</button>
+  <div id="pCover"></div>
+  <div id="pTitle"></div>
+  <div id="pArtist"></div>
+  <div id="pPlays"></div>
+  <input id="seek" type="range" min="0" max="1000" value="0">
+  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+  <div class="controls">
+    <button class="skip" id="prev" aria-label="Попередній">⏮</button>
+    <button id="playBtn" aria-label="Грати">▶</button>
+    <button class="skip" id="next" aria-label="Наступний">⏭</button>
+  </div>
+  <button id="delBtn">Видалити трек</button>
+</div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const initData = tg?.initData || '';
+const $ = id => document.getElementById(id);
+let tracks = [], current = -1, countedFor = null;
+const audio = $('audio');
+
+function level(plays){ return plays>=100?4 : plays>=50?3 : plays>=25?2 : plays>=10?1 : 0; }
+function levelName(plays){
+  const l = level(plays);
+  if(l===4) return 'LEGENDARY';
+  if(l===3) return 'RARE · ще '+(100-plays)+' до LEGENDARY';
+  const next=[10,25,50][l];
+  return plays+' прослуховувань · ще '+(next-plays)+' до рівня '+(l+1);
+}
+function hue(str){ let h=0; for(const c of str) h=(h*31+c.charCodeAt(0))%360; return h; }
+function coverHTML(t){
+  if(t.coverUrl) return `<img src="${t.coverUrl}" alt="">`;
+  const h=hue(t.artist+t.title);
+  return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,hsl(${h},70%,32%),hsl(${(h+70)%360},75%,18%))">${(t.title[0]||'S').toUpperCase()}</div>`;
+}
+function fmt(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+async function load(){
+  const r = await fetch('/api/tracks', {headers:{'x-init-data':initData}});
+  if(!r.ok){ $('empty').style.display='block'; $('empty').innerHTML='<b>Не вдалося завантажити</b><br>Відкрий STIKR кнопкою в боті.'; return; }
+  const data = await r.json();
+  tracks = data.tracks;
+  render();
+}
+function render(){
+  $('empty').style.display = tracks.length ? 'none' : 'block';
+  $('list').innerHTML = tracks.map((t,i)=>`
+    <div class="sticker lvl${level(t.plays)}" onclick="openPlayer(${i})">
+      <div class="cover">${coverHTML(t)}${level(t.plays)>=3?`<div class="badge">${level(t.plays)===4?'LEGENDARY':'RARE'}</div>`:''}</div>
+      <div class="title">${escapeHtml(t.title)}</div>
+      <div class="artist">${escapeHtml(t.artist)}</div>
+      <div class="plays">${t.plays} ▶ · рівень ${level(t.plays)}/4</div>
+    </div>`).join('');
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function openPlayer(i){
+  current = i; countedFor = null;
+  const t = tracks[i];
+  $('player').className = 'open lvl'+level(t.plays);
+  $('pCover').innerHTML = coverHTML(t);
+  $('pTitle').textContent = t.title;
+  $('pArtist').textContent = t.artist;
+  $('pPlays').textContent = levelName(t.plays);
+  audio.src = t.audioUrl;
+  audio.play().catch(()=>{});
+  tg?.HapticFeedback?.impactOccurred('light');
+}
+function closePlayer(){ $('player').className=''; }
+$('close').onclick = closePlayer;
+
+async function countPlay(){
+  const t = tracks[current];
+  if(!t || countedFor === t.id) return;
+  countedFor = t.id;
+  try{
+    const r = await fetch(`/api/tracks/${t.id}/play`, {method:'POST', headers:{'x-init-data':initData}});
+    if(r.ok){ const d = await r.json(); t.plays = d.plays; $('pPlays').textContent = levelName(t.plays);
+      $('player').className='open lvl'+level(t.plays); render(); }
+  }catch{}
+}
+audio.addEventListener('play', ()=>{ $('playBtn').textContent='❚❚'; countPlay(); });
+audio.addEventListener('pause', ()=>{ $('playBtn').textContent='▶'; });
+audio.addEventListener('ended', ()=> step(1));
+audio.addEventListener('timeupdate', ()=>{
+  if(audio.duration) $('seek').value = Math.round(audio.currentTime/audio.duration*1000);
+  $('cur').textContent = fmt(audio.currentTime);
+  $('dur').textContent = fmt(audio.duration);
+});
+audio.addEventListener('loadedmetadata', ()=>{ $('dur').textContent = fmt(audio.duration); });
+$('seek').addEventListener('input', e=>{
+  if(audio.duration) audio.currentTime = e.target.value/1000*audio.duration;
+});
+$('playBtn').onclick = ()=> audio.paused ? audio.play() : audio.pause();
+function step(d){
+  if(!tracks.length) return;
+  openPlayer((current + d + tracks.length) % tracks.length);
+}
+$('next').onclick = ()=>step(1);
+$('prev').onclick = ()=>step(-1);
+$('delBtn').onclick = async ()=>{
+  const t = tracks[current]; if(!t) return;
+  if(!confirm('Видалити «'+t.title+'» з колекції?')) return;
+  await fetch(`/api/tracks/${t.id}`, {method:'DELETE', headers:{'x-init-data':initData}});
+  audio.pause(); closePlayer(); load();
+};
+load();
+</script>
+</body>
+</html>
