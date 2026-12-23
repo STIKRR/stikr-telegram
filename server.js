@@ -274,9 +274,13 @@ async function translateLines(texts, lang) {
       const j = await fetchJson(`https://api.mymemory.translated.net/get?${p}`, 12000);
       let tr = j?.responseData?.translatedText || '';
       if (/MYMEMORY WARNING/i.test(tr)) tr = '';
-      if (!tr) { // запасний безкоштовний перекладач, коли MyMemory вперся в денний ліміт
+      if (!tr) { // запасні безкоштовні перекладачі, коли MyMemory вперся в денний ліміт
         const g = await fetchJson(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(text.slice(0, 480))}`, 12000);
         tr = Array.isArray(g?.[0]) ? g[0].map(seg => seg?.[0] || '').join('') : '';
+      }
+      if (!tr) {
+        const l = await fetchJson(`https://lingva.ml/api/v1/auto/${lang}/${encodeURIComponent(text.slice(0, 480))}`, 12000);
+        tr = l?.translation || '';
       }
       out[idx] = tr;
     }
@@ -289,17 +293,80 @@ async function translateLines(texts, lang) {
 async function recommendations(userId) {
   const mine = db.tracks.filter(t => t.userId === userId);
   const have = new Set(mine.map(t => norm(t.artist) + '|' + norm(t.title)));
-  const artists = [...new Set(mine.map(t => t.artist).filter(a => a && !/невідомий|unknown/i.test(a)))].slice(0, 5);
+  const artists = [...new Set(mine.map(t => t.artist).filter(a => a && !/невідомий|unknown/i.test(a)))];
+  return recommendationsFor(artists, have);
+}
+
+
+// ---------- Публічні проксі для PWA (тільки відкриті метадані) ----------
+const proxyCache = new Map(); // key -> {at, value}
+const CACHE_TTL = 6 * 3600 * 1000;
+function cacheGet(key) {
+  const e = proxyCache.get(key);
+  if (e && Date.now() - e.at < CACHE_TTL) return e.value;
+  if (e) proxyCache.delete(key);
+  return null;
+}
+function cacheSet(key, value) {
+  if (proxyCache.size > 500) proxyCache.delete(proxyCache.keys().next().value);
+  proxyCache.set(key, { at: Date.now(), value });
+  return value;
+}
+const rateBuckets = new Map();
+function rateOk(req, bucket, limit) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '?').split(',')[0].trim();
+  const key = bucket + ':' + ip;
+  const now = Date.now();
+  const arr = (rateBuckets.get(key) || []).filter(ts => now - ts < 60000);
+  if (arr.length >= limit) { rateBuckets.set(key, arr); return false; }
+  arr.push(now); rateBuckets.set(key, arr);
+  if (rateBuckets.size > 2000) rateBuckets.clear();
+  return true;
+}
+async function enrichPublic(artist, title, duration) {
+  const key = 'enrich:' + norm(artist) + '|' + norm(title);
+  const hit = cacheGet(key);
+  if (hit) return hit;
+  const s = splitArtistTitle(title, artist);
+  artist = s.artist || artist; title = s.title || title;
+  const [c, l] = await Promise.all([
+    (async () => await coverFromMusicBrainz(artist, title)
+      || await coverFromItunes(artist, title)
+      || await coverFromDeezer(artist, title))(),
+    lyricsFromLrclib(artist, title, duration),
+  ]);
+  return cacheSet(key, {
+    artist, title,
+    coverUrl: c?.cover || null, album: c?.album || '', genre: c?.genre || '',
+    lyrics: l ? { synced: l.synced, plain: l.plain, source: l.source } : null,
+    syncedLyrics: l?.synced || '', plainLyrics: l?.plain || '',
+  });
+}
+async function recommendationsFor(artists, have) {
   const out = [], seen = new Set();
-  for (const artist of artists) {
-    const term = encodeURIComponent(artist);
-    const j = await fetchJson(`https://itunes.apple.com/search?term=${term}&entity=song&limit=25`);
-    for (const r of j?.results || []) {
-      if (!r.trackName || !r.artistName) continue;
-      const key = norm(r.artistName) + '|' + norm(r.trackName);
-      if (have.has(key) || seen.has(key)) continue;
-      seen.add(key);
-      out.push({ title: r.trackName, artist: r.artistName, album: r.collectionName || '', because: artist });
+  for (const artist of artists.slice(0, 5)) {
+    const key = 'recs:' + norm(artist);
+    let items = cacheGet(key);
+    if (!items) {
+      items = [];
+      const j = await fetchJson(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&entity=song&limit=25`);
+      for (const r of j?.results || []) {
+        if (r.trackName && r.artistName) items.push({ title: r.trackName, artist: r.artistName, album: r.collectionName || '', because: artist });
+      }
+      if (!items.length) { // запасний шлях через MusicBrainz
+        const q = encodeURIComponent(`artist:"${artist}"`);
+        const mb = await fetchJson(`https://musicbrainz.org/ws/2/recording/?query=${q}&fmt=json&limit=15`);
+        for (const rec of mb?.recordings || []) {
+          const a = rec['artist-credit']?.[0]?.name;
+          if (rec.title && a) items.push({ title: rec.title, artist: a, album: rec.releases?.[0]?.title || '', because: artist });
+        }
+      }
+      cacheSet(key, items);
+    }
+    for (const it of items) {
+      const k = norm(it.artist) + '|' + norm(it.title);
+      if (have.has(k) || seen.has(k)) continue;
+      seen.add(k); out.push(it);
       if (out.length >= 24) return out;
     }
   }
@@ -404,6 +471,37 @@ const server = http.createServer(async (req, res) => {
       const update = await readBody(req);
       if (update.message) handleMessage(update.message).catch(e => console.error(e));
       return sendJson(res, 200, { ok: true });
+    }
+
+    // Публічні проксі PWA: обкладинка/текст, рекомендації, переклад (без авторизації, тільки метадані)
+    if (p === '/api/enrich' && req.method === 'GET') {
+      if (!rateOk(req, 'enrich', 90)) return sendJson(res, 429, { error: 'rate limited' });
+      const artist = String(url.searchParams.get('artist') || '').slice(0, 200);
+      const title = String(url.searchParams.get('title') || '').slice(0, 200);
+      const duration = Number(url.searchParams.get('duration')) || 0;
+      if (!title) return sendJson(res, 400, { error: 'title required' });
+      return sendJson(res, 200, await enrichPublic(artist, title, duration));
+    }
+    if (p === '/api/recs' && req.method === 'GET') {
+      if (!rateOk(req, 'recs', 60)) return sendJson(res, 429, { error: 'rate limited' });
+      const artists = String(url.searchParams.get('artists') || '').split('|').map(s => s.trim().slice(0, 120)).filter(Boolean);
+      const have = new Set(String(url.searchParams.get('have') || '').split('|').filter(Boolean)
+        .map(s => { const [a, t] = s.split('~'); return norm(a || '') + '|' + norm(t || ''); }));
+      return sendJson(res, 200, { items: await recommendationsFor(artists, have) });
+    }
+    if (p === '/api/translate' && req.method === 'POST') {
+      if (!rateOk(req, 'translate', 20)) return sendJson(res, 429, { error: 'rate limited' });
+      const b = await readBody(req);
+      if (!['uk', 'ru', 'es'].includes(b.lang)) return sendJson(res, 400, { error: 'bad lang' });
+      const texts = (Array.isArray(b.texts) ? b.texts : []).slice(0, 120).map(s => String(s).slice(0, 480));
+      if (!texts.some(Boolean)) return sendJson(res, 400, { error: 'no texts' });
+      const key = 'tr:' + b.lang + ':' + crypto.createHash('sha1').update(texts.join('\n')).digest('hex');
+      const hit = cacheGet(key);
+      if (hit) return sendJson(res, 200, { lang: b.lang, lines: hit, cached: true });
+      const lines = await translateLines(texts, b.lang);
+      if (!lines.some(Boolean)) return sendJson(res, 502, { error: 'translate unavailable' });
+      cacheSet(key, lines);
+      return sendJson(res, 200, { lang: b.lang, lines, cached: false });
     }
 
     if (p.startsWith('/api/') && !/^\/api\/(audio|cover)\//.test(p)) {
