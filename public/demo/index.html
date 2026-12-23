@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0a0a"><title>STIKR — DEMO</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--lime:#c6ff4a;--bg:#0a0a0a;--card:#161616;--line:#262626;--mut:#9a9a92;--paper:#e8e2d4}
+html,body{margin:0;background:#050505;color:#f4f4ee;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;max-width:480px;margin:0 auto;pointer-events:none;z-index:60;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit}
+.view{display:none;padding:calc(14px + env(safe-area-inset-top)) 18px 190px;animation:fade .25s}
+.view.on{display:block}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.logo{font-weight:900;font-size:64px;letter-spacing:-3px;line-height:.9}.logo i{color:var(--lime);font-style:normal}
+.logo.sm{font-size:26px;letter-spacing:-1px}
+.hand{font-family:"Segoe Print","Comic Sans MS",cursive;color:var(--lime);transform:rotate(-2deg)}
+.demoBadge{display:inline-block;background:var(--lime);color:#000;font-weight:900;font-size:10px;letter-spacing:2px;padding:3px 8px;border-radius:99px;vertical-align:super}
+.toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.iconBtn{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:#121212;flex:none}
+.iconBtn svg{width:20px;height:20px}
+h1.big{font-size:52px;line-height:.95;margin:8px 0 4px;letter-spacing:-2px;font-weight:900}
+h1.big .lime{color:var(--lime)}
+.sub{color:var(--mut);font-size:14px}
+.secT{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 12px;font-weight:800;font-size:19px}
+.secT span{color:var(--mut);font-size:13px;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:#141414;border-radius:14px;padding:10px 14px;font-weight:700;font-size:13px;min-height:44px}
+.chip.on{background:var(--lime);color:#000;border-color:var(--lime)}
+.search{width:100%;background:#171717;border:1px solid var(--line);border-radius:99px;padding:14px 18px;color:#fff;outline:none;margin:14px 0 6px}
+.wall{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.stk{position:relative;background:#fff;padding:5px;border-radius:8px 12px 9px 13px/12px 9px 13px 8px;box-shadow:0 10px 24px rgba(0,0,0,.55);text-align:left;transition:transform .2s}
+.stk:active{transform:scale(.96)!important}
+.stk img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:5px}
+.stk .plays{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:99px}
+.stk .ttl{color:#111;font-weight:900;font-size:11px;line-height:1.15;padding:6px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk .art{color:#666;font-size:10px;padding:0 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contour{position:absolute;inset:-7px;pointer-events:none}
+.contour path{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:6 3;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{0%,100%{stroke-dashoffset:0;opacity:.75}50%{stroke-dashoffset:9;opacity:1}}
+.lvl0 .contour path{stroke:#777;stroke-width:1.4}
+.lvl3 .contour path{stroke-width:3.4}
+.lvl4 .contour path{stroke:#ffe45e;stroke-width:4;filter:drop-shadow(0 0 6px rgba(255,220,80,.8))}
+.doodle{position:absolute;right:-8px;top:-10px;width:34px;height:34px;z-index:2;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #1d1d1d;width:100%;text-align:left;min-height:64px}
+.row img{width:52px;height:52px;border-radius:9px;object-fit:cover;border:2px solid #fff;flex:none}
+.row .grow{flex:1;min-width:0}.row .t{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .a{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meta{color:var(--mut);font-size:12px;text-align:right;flex:none}
+.heart{width:44px;height:44px;display:grid;place-items:center;flex:none}.heart svg{width:20px;height:20px}
+.heart.on svg path{fill:var(--lime);stroke:var(--lime)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.limeBtn{background:var(--lime);color:#000;font-weight:900;border-radius:99px;padding:15px 22px;min-height:52px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.ghostBtn{border:1px solid var(--line);border-radius:99px;padding:12px 18px;font-weight:800;min-height:48px;background:#141414}
+.packHero{display:flex;gap:14px;align-items:center}
+.foilPack{width:52%;aspect-ratio:.78;border-radius:14px;position:relative;transform:rotate(6deg);background:linear-gradient(135deg,#cfd8ff,#ffd6f2 30%,#c6ff4a 55%,#9be7ff 80%,#fff2b8);color:#111;display:grid;place-items:center;box-shadow:0 24px 50px rgba(0,0,0,.6);overflow:hidden}
+.foilPack:before,.foilPack:after{content:"";position:absolute;left:0;right:0;height:16px;background:repeating-linear-gradient(90deg,#eee 0 8px,#bbb 8px 16px)}
+.foilPack:before{top:0}.foilPack:after{bottom:0}
+.foilPack b{font-size:40px;letter-spacing:-2px;transform:rotate(-4deg)}
+.foilPack .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 62%);animation:shine 2.6s infinite}
+@keyframes shine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.progress{height:8px;background:#262626;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--lime);border-radius:99px;transition:width .4s}
+.packGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.slot{border:1.5px dashed #3a3a3a;border-radius:12px;aspect-ratio:.82;display:grid;place-items:center;color:#666;font-weight:900;font-size:22px}
+.badge{font-size:9px;font-weight:900;letter-spacing:1px;padding:3px 7px;border-radius:5px;background:#222;color:var(--lime);display:inline-block}
+.badge.gold{background:linear-gradient(90deg,#8a6d1f,#ffe45e);color:#201a00}
+.plCards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.plCard{text-align:left}.plCard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:2px solid #2c2c2c}
+.plCard b{display:block;margin-top:7px;font-size:14px}.plCard span{color:var(--mut);font-size:11px}
+.favCard{display:flex;gap:14px;align-items:center;border:1.5px solid var(--lime);border-radius:18px;padding:16px;width:100%;text-align:left;background:#141a0d}
+.paper{background:linear-gradient(180deg,#efe9da,#ddd3bd);color:#1c1a14;border-radius:6px;padding:22px 18px;transform:rotate(-1deg);box-shadow:0 24px 50px rgba(0,0,0,.6);position:relative}
+.paper:before,.paper:after{content:"";position:absolute;width:90px;height:26px;background:rgba(210,190,140,.75);top:-12px}
+.paper:before{left:14px;transform:rotate(-8deg)}.paper:after{right:14px;transform:rotate(7deg)}
+.chartRow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.14);width:100%;text-align:left;color:#1c1a14}
+.chartRow .n{font-weight:900;color:#6d7a1e;width:30px}.chartRow .grow{flex:1}.chartRow b{display:block}.chartRow span{font-size:12px;color:#5c574a}
+.wrapGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
+.wrapCard{background:#161616;border:1px solid var(--line);border-radius:16px;padding:14px;min-height:128px}
+.wrapCard .num{font-size:30px;font-weight:900}.wrapCard small{color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-size:10px}
+.wrapCard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;margin:6px 0}
+.modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modeCard{background:#161616;border:1px solid var(--line);border-radius:20px;padding:18px;min-height:150px;text-align:left;position:relative;overflow:hidden}
+.modeCard b{font-size:19px;display:block;margin-top:44px}.modeCard span{color:var(--mut);font-size:13px}
+.modeCard svg{position:absolute;top:16px;left:16px;width:34px;height:34px}
+input[type=range]{width:100%;accent-color:var(--lime);height:44px}
+.switch{width:58px;height:34px;border-radius:99px;background:#333;position:relative;flex:none}
+.switch i{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--lime)}.switch.on i{left:28px;background:#000}
+.langRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.langRow button{border:1px solid var(--line);border-radius:12px;padding:13px;font-weight:900;min-height:48px;background:#141414}
+.langRow button.on{background:var(--lime);color:#000}
+.widgetPrev{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wPrev{background:#1b1b1b;border:1px solid var(--line);border-radius:22px;padding:16px;min-height:170px}
+.lockPrev{background:linear-gradient(160deg,#3a4a2a,#111);border-radius:22px;padding:16px;min-height:170px;text-align:center}
+#mini{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:456px;margin:0 auto;background:rgba(24,24,24,.96);border:1px solid #333;border-radius:18px;padding:9px 12px;display:flex;gap:11px;align-items:center;z-index:40;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+#mini img{width:46px;height:46px;border-radius:10px;object-fit:cover;border:2px solid #fff}
+#mini .grow{flex:1;min-width:0}#mini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini span{color:var(--mut);font-size:12px}
+#miniBar{position:absolute;left:14px;right:14px;bottom:5px;height:3px;background:#333;border-radius:9px;overflow:hidden}
+#miniBar i{display:block;height:100%;background:var(--lime);width:0}
+.playBtn{width:52px;height:52px;border-radius:50%;background:var(--lime);display:grid;place-items:center;flex:none}
+.playBtn svg{width:22px;height:22px}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:rgba(10,10,10,.96);border-top:1px solid #222;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:41}
+nav button{color:#8b8b84;font-size:11px;font-weight:800;padding:7px 0;border-radius:12px;min-height:52px}
+nav button svg{width:22px;height:22px;display:block;margin:0 auto 3px}
+nav button.on{color:var(--lime)}
+.overlay{position:fixed;inset:0;max-width:480px;margin:0 auto;background:#0a0a0a;z-index:50;transform:translateY(102%);transition:transform .32s cubic-bezier(.3,.9,.3,1);overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.overlay.on{transform:none}
+.pCoverWrap{position:relative;width:min(76vw,330px);margin:10px auto 4px}
+.pCover{background:#fff;padding:8px;border-radius:14px 20px 15px 22px/20px 15px 22px 14px;box-shadow:0 30px 60px rgba(0,0,0,.65);position:relative}
+.pCover img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:9px}
+.pCoverWrap .doodle{width:64px;height:64px;right:-18px;bottom:-14px;top:auto}
+.glow{position:absolute;inset:8%;border-radius:50%;filter:blur(50px);opacity:.55;z-index:-1;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.8}}
+#pTitle{font-size:38px;font-weight:900;letter-spacing:-1px;margin:14px 0 0;line-height:1}
+#pArtist{color:var(--lime);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:13px;margin-top:5px}
+.levelStrip{display:flex;gap:12px;align-items:center;margin:16px 0}
+.levelBox{border:1.5px solid #8a6d1f;border-radius:12px;padding:8px 12px;text-align:center;background:#171408}
+.levelBox b{font-size:26px;color:#ffe45e;display:block;line-height:1}.levelBox span{font-size:8px;letter-spacing:1px;color:var(--mut)}
+.kPreview{text-align:center;color:#777;min-height:74px;font-size:15px;line-height:1.55}
+.kPreview .cur{color:var(--lime);font-weight:800;font-size:17px}
+#wave{display:flex;align-items:center;gap:2.5px;height:58px;touch-action:none;cursor:pointer;margin:6px 0 2px}
+#wave i{flex:1;background:#3d3d3d;border-radius:3px;min-height:5px;pointer-events:none}
+#wave i.done{background:var(--lime)}
+.times{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.controls{display:flex;align-items:center;justify-content:space-between;margin:10px 4px}
+.controls button{width:52px;height:52px;display:grid;place-items:center}.controls svg{width:26px;height:26px}
+.controls .mainPlay{width:72px;height:72px;border-radius:50%;background:var(--lime)}
+.controls .mainPlay svg{width:30px;height:30px}
+.kBtn{width:100%;border:1.5px solid #4a5a22;color:var(--lime);border-radius:99px;padding:15px;font-weight:900;min-height:54px;background:#111408}
+.kLine{padding:13px 4px;color:#6f6f68;font-size:21px;font-weight:700;line-height:1.3;width:100%;text-align:left;border-radius:10px}
+.kLine.cur{color:var(--lime);font-size:27px;font-weight:900}
+.kLine .tr{display:block;font-size:13px;color:#9a9a92;font-weight:600;margin-top:4px}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(170px + env(safe-area-inset-bottom));background:var(--lime);color:#000;font-weight:900;padding:13px 20px;border-radius:99px;z-index:80;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;z-index:70;display:none}.sheet.on{display:block}
+.sheet .back{position:absolute;inset:0;background:rgba(0,0,0,.65)}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#181818;border-radius:26px 26px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));animation:up .28s}
+@keyframes up{from{transform:translateY(60px);opacity:.4}}
+.sheet .panel button.item{display:flex;width:100%;padding:16px 4px;font-weight:800;border-bottom:1px solid #262626;text-align:left;min-height:54px;align-items:center}
+.promo{border:1.5px dashed #4a5a22;border-radius:20px;padding:24px;text-align:center;margin:18px 0}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.menuGrid button{background:#161616;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;font-weight:900;min-height:86px}
+.menuGrid span{display:block;color:var(--mut);font-weight:600;font-size:12px;margin-top:5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="app"></main>
+<div id="mini"></div>
+<nav id="nav"></nav>
+<section class="overlay" id="player"></section>
+<section class="overlay" id="karaoke"></section>
+<div class="sheet" id="sheet"><div class="back" onclick="closeSheet()"></div><div class="panel" id="sheetPanel"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const I={
+ play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#000"/></svg>',
+ pause:'<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1" fill="#000"/><rect x="13.5" y="4" width="4.5" height="16" rx="1" fill="#000"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M5 5l9 7-9 7z" fill="#fff"/><path d="M17 5v14"/></svg>',
+ prev:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M19 5l-9 7 9 7z" fill="#fff"/><path d="M7 5v14"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9.3-9C1 7.5 3 4 6.6 4c2.2 0 4 1.2 5.4 3 1.4-1.8 3.2-3 5.4-3C21 4 23 7.5 21.3 11 19 15.4 12 20 12 20z" fill="none" stroke="#c6ff4a" stroke-width="1.8"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M15 4l-8 8 8 8"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M4 9l8 8 8-8"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="#c6ff4a" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
+ repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17 3l4 4-4 4M21 7H8a5 5 0 0 0-5 5M7 21l-4-4 4-4M3 17h13a5 5 0 0 0 5-5"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="#c6ff4a" stroke-width="2"><path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>',
+ run:'<svg viewBox="0 0 24 24" fill="none" stroke="#c6ff4a" stroke-width="2.2"><circle cx="14" cy="4.5" r="2"/><path d="M13 8l-3 4 3 3v6M10 12l-4 2M13 15l4 3M13 8l4 2 3-1"/></svg>',
+ car:'<svg viewBox="0 0 24 24" fill="none" stroke="#c6ff4a" stroke-width="2"><path d="M4 16l2-7h12l2 7M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7.5" cy="20" r="1.6"/><circle cx="16.5" cy="20" r="1.6"/></svg>',
+ smiley:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff"/><circle cx="30" cy="30" r="22" fill="#c6ff4a"/><circle cx="22" cy="25" r="3" fill="#111"/><circle cx="38" cy="25" r="3" fill="#111"/><path d="M19 36q11 10 22 0" fill="none" stroke="#111" stroke-width="3.4" stroke-linecap="round"/></svg>',
+ star:'<svg viewBox="0 0 60 60"><path d="M30 4l7 17 18 2-13 12 4 18-16-10-16 10 4-18L5 23l18-2z" fill="#ffe45e" stroke="#fff" stroke-width="3"/></svg>',
+ crown:'<svg viewBox="0 0 60 60"><path d="M8 44l-3-26 15 11L30 12l10 17 15-11-3 26z" fill="#ffe45e" stroke="#fff" stroke-width="3"/><rect x="8" y="44" width="44" height="7" rx="3" fill="#ffe45e" stroke="#fff" stroke-width="2"/></svg>'
+};
+const LBL={uk:{col:"Колекція",pl:"Плейлисти",chart:"Чарт",more:"Ще",karaoke:"Караоке",listen:"Слухати",fav:"Улюблене",search:"Пошук треків, артистів…",recs:"Варто додати",modes:"Режими",musician:"Музикант",wrapped:"Wrapped",pack:"Фольговий пак"},
+en:{col:"Collection",pl:"Playlists",chart:"Chart",more:"More",karaoke:"Karaoke",listen:"Play",fav:"Favourites",search:"Search tracks, artists…",recs:"Worth adding",modes:"Modes",musician:"Musician",wrapped:"Wrapped",pack:"Foil pack"},
+ru:{col:"Коллекция",pl:"Плейлисты",chart:"Чарт",more:"Ещё",karaoke:"Караоке",listen:"Слушать",fav:"Любимое",search:"Поиск треков, артистов…",recs:"Стоит добавить",modes:"Режимы",musician:"Музыкант",wrapped:"Wrapped",pack:"Фольговый пак"},
+es:{col:"Colección",pl:"Listas",chart:"Chart",more:"Más",karaoke:"Karaoke",listen:"Escuchar",fav:"Favoritos",search:"Buscar temas, artistas…",recs:"Para añadir",modes:"Modos",musician:"Músico",wrapped:"Wrapped",pack:"Pack foil"}};
+const TRACKS=[
+{id:1,title:"Буревіями",artist:"SHUMEI",plays:101,dur:207,bpm:92,root:110,energy:.55,hue:38,fav:1,genre:"поп"},
+{id:2,title:"Blinding Lights",artist:"The Weeknd",plays:96,dur:200,bpm:171,root:130.8,energy:.9,hue:355,fav:1,genre:"поп"},
+{id:3,title:"Промені",artist:"KALUSH",plays:64,dur:204,bpm:128,root:98,energy:.82,hue:52,fav:1,genre:"хіп-хоп"},
+{id:4,title:"М'ята",artist:"KAZKA",plays:51,dur:186,bpm:104,root:146.8,energy:.62,hue:150,fav:0,genre:"поп"},
+{id:5,title:"Ніч без світла",artist:"YAKTAK",plays:37,dur:198,bpm:118,root:87.3,energy:.7,hue:230,fav:1,genre:"поп"},
+{id:6,title:"Люди",artist:"OTOY",plays:28,dur:176,bpm:96,root:110,energy:.5,hue:20,fav:0,genre:"хіп-хоп"},
+{id:7,title:"Крила",artist:"MELTS",plays:19,dur:214,bpm:122,root:164.8,energy:.76,hue:190,fav:0,genre:"інді"},
+{id:8,title:"Тиша",artist:"MONATIK",plays:12,dur:192,bpm:100,root:130.8,energy:.58,hue:275,fav:1,genre:"поп"},
+{id:9,title:"Вогонь",artist:"DOROFEEVA",plays:8,dur:183,bpm:132,root:98,energy:.88,hue:12,fav:0,genre:"поп"},
+{id:10,title:"Дім",artist:"The HARDKISS",plays:4,dur:225,bpm:84,root:73.4,energy:.42,hue:210,fav:0,genre:"рок"},
+{id:11,title:"Світло",artist:"SHUMEI",plays:2,dur:201,bpm:90,root:123.5,energy:.48,hue:45,fav:0,genre:"поп"},
+{id:12,title:"Пульс",artist:"ALYONA ALYONA",plays:0,dur:169,bpm:140,root:87.3,energy:.95,hue:320,fav:0,genre:"хіп-хоп"}];
+const RECS=[["Ніч без сну","MONATIK",192],["Halo","The Unsleeping",178],["Київські дахи","alina pash",221],["Мить","Один в каное",242],["After Hours (Remix)","The Weeknd",240],["Starboy","The Weeknd",230]];
+const LYR=[["Вітер рве листи зі стін,","The wind tears leaves from the walls,"],["а я знову йду крізь дим…","and I walk through the smoke again…"],["Губить слід у буревіях","Lost trace in the storm winds"],["Тільки серце не мовчить,","Only the heart won't stay silent,"],["Кличе вночі до твоїх мрій,","Calling at night to your dreams,"],["І ми знову станемо…","And we will become again…"],["Світло ріже темряву,","Light cuts through the darkness,"],["Ми тримаємось за звук.","We hold on to the sound."],["Клей на стінах міста —","Glue on the city walls —"],["Наші наліпки не здерти.","Our stickers can't be torn off."],["Грай голосно, не спи,","Play it loud, don't sleep,"],["Це твоя музика. Клей.","This is your music. Stick it."]];
+TRACKS.forEach(t=>{t.lyrics=LYR.map((l,i)=>({t:8+i*Math.floor((t.dur-24)/LYR.length),uk:l[0],en:l[1]}))});
+let S;
+try{S=JSON.parse(localStorage.getItem("stikr-demo-v1"))||null}catch(e){S=null}
+if(!S)S={plays:{},favs:{},lang:"uk",energy:.65,dj:true,djSec:6,sleep:0,wishlist:[],artSeed:{},
+ playlists:[{id:"p1",name:"Нічний драйв",ids:[2,5,1,8]},{id:"p2",name:"Український вайб",ids:[3,4,12,6]},{id:"p3",name:"Для бігу",ids:[2,9,12,3]}],
+ notes:[{t:84,text:"прибрати бек-вокал"},{t:107,text:"додати бас"},{t:135,text:"перехід різкіший"}]};
+const save=()=>localStorage.setItem("stikr-demo-v1",JSON.stringify(S));
+TRACKS.forEach(t=>{if(S.plays[t.id]!=null)t.plays=S.plays[t.id];if(S.favs[t.id]!=null)t.fav=S.favs[t.id]});
+const byId=id=>TRACKS.find(t=>t.id===id);
+const level=p=>p>=100?4:p>=50?3:p>=25?2:p>=10?1:0;
+const lvlName=["НОВА","RARE","HOLO","RARE+","LEGENDARY"];
+let view="collection",queue=TRACKS.map(t=>t.id),curId=1,filter="all",query="",sortBy="plays",artistName="The Weeknd",openPl=null;
+const artCache={};
+function art(t){
+ const seed=(S.artSeed[t.id]||0);const key=t.id+"_"+seed;if(artCache[key])return artCache[key];
+ const c=document.createElement("canvas");c.width=c.height=480;const x=c.getContext("2d");
+ const h=(t.hue+seed*47)%360,g=x.createLinearGradient(0,0,480,480);
+ g.addColorStop(0,`hsl(${h},72%,42%)`);g.addColorStop(.55,`hsl(${(h+50)%360},78%,20%)`);g.addColorStop(1,"#0a0a0a");
+ x.fillStyle=g;x.fillRect(0,0,480,480);
+ let rnd=(t.id*997+seed*131)%233280;const R=()=>{rnd=(rnd*9301+49297)%233280;return rnd/233280};
+ for(let i=0;i<7;i++){x.beginPath();x.arc(R()*480,R()*480,40+R()*150,0,7);x.fillStyle=`hsla(${(h+R()*90)%360},90%,${45+R()*30}%,.28)`;x.fill()}
+ x.strokeStyle="rgba(198,255,74,.85)";x.lineWidth=5;x.beginPath();
+ for(let i=0;i<=40;i++){const px=i*12,py=340+Math.sin(i*.7+t.id)*36*(0.4+t.energy);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+ x.fillStyle="rgba(0,0,0,.35)";x.fillRect(0,0,480,150);
+ x.fillStyle="#fff";x.font="900 54px Arial";x.textBaseline="top";
+ const words=t.title.toUpperCase().split(" ");let line="",yy=26;
+ words.forEach(w=>{if((line+" "+w).length>12){x.fillText(line,26,yy);yy+=58;line=w}else line=line?line+" "+w:w});
+ x.fillText(line,26,yy);
+ x.fillStyle="#c6ff4a";x.font="900 30px Arial";x.fillText(t.artist.toUpperCase(),26,418);
+ x.fillStyle="rgba(255,255,255,.16)";for(let i=0;i<500;i++)x.fillRect(R()*480,R()*480,2,2);
+ return artCache[key]=c.toDataURL("image/jpeg",.85);
+}
+function contour(l){return `<svg class="contour" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M6 4 Q50 -2 94 5 Q102 50 95 94 Q50 103 5 95 Q-2 50 6 4"/></svg>`}
+function doodle(l){return l>=4?`<span class="doodle">${I.crown}</span>`:l>=2?`<span class="doodle">${I.smiley}</span>`:l>=1?`<span class="doodle" style="width:24px;height:24px">${I.star}</span>`:""}
+function sticker(t,rot){const l=level(t.plays);return `<button class="stk lvl${l}" style="transform:rotate(${rot}deg)" onclick="openTrack(${t.id})">
+ <img src="${art(t)}" alt="">${contour(l)}${doodle(l)}<span class="plays">${t.plays}</span>
+ <div class="ttl">${esc(t.title)}</div><div class="art">${esc(t.artist)}</div></button>`}
+function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+const L=()=>LBL[S.lang]||LBL.uk;
+function navHTML(){const items=[["collection",L().col,'<path d="M4 8l8-4 8 4-8 4zM4 13l8 4 8-4M4 18l8 4 8-4" fill="none" stroke="currentColor" stroke-width="2"/>'],
+["playlists",L().pl,'<path d="M8 6h13M8 12h13M8 18h13" stroke="currentColor" stroke-width="2.4"/><circle cx="4" cy="6" r="1.6" fill="currentColor"/><circle cx="4" cy="12" r="1.6" fill="currentColor"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/>'],
+["chart",L().chart,'<path d="M5 20V11M12 20V4M19 20v-7" stroke="currentColor" stroke-width="2.6"/>'],
+["more",L().more,'<circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/>']];
+ $("#nav").innerHTML=items.map(([v,n,svg])=>`<button class="${view===v?'on':''}" onclick="go('${v}')"><svg viewBox="0 0 24 24">${svg}</svg>${n}</button>`).join("")}
+function go(v){view=v;openPl=null;render();window.scrollTo(0,0)}
+function trackRow(t,meta){return `<div class="row"><button style="display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-align:left" onclick="openTrack(${t.id})">
+ <img src="${art(t)}" alt=""><span class="grow"><span class="t" style="display:block">${esc(t.title)}</span><span class="a">${esc(t.artist)}</span></span></button>
+ <span class="meta">${meta||fmt(t.dur)+"<br>"+t.plays+" разів"}</span>
+ <button class="heart ${t.fav?'on':''}" onclick="toggleFav(${t.id})" aria-label="fav">${I.heart}</button>
+ <button class="heart" onclick="trackMenu(${t.id})" aria-label="menu">${I.dots}</button></div>`}
+function vCollection(){
+ let list=TRACKS.filter(t=>(filter==="all"||(filter==="fav"&&t.fav)||(filter==="legend"&&t.plays>=100))&&
+  (t.title+" "+t.artist).toLowerCase().includes(query.toLowerCase()));
+ list=[...list].sort((a,b)=>sortBy==="plays"?b.plays-a.plays:sortBy==="title"?a.title.localeCompare(b.title):b.energy-a.energy);
+ const rots=[-3,2,-1.5,2.5,-2,1.5,-1,3,-2.5,1,-3,2];
+ return `<div class="toprow"><div><div class="logo">ST<i>I</i>KR <span class="demoBadge">DEMO</span></div>
+ <div class="hand" style="font-size:19px;margin-top:6px">твоя музика —<br>твої наліпки →</div></div>
+ <div style="text-align:right"><button class="iconBtn" onclick="document.getElementById('q').focus()">${I.search}</button>
+ <div class="sub" style="margin-top:12px">${TRACKS.length} наліпок<br>${new Set(TRACKS.map(t=>t.artist)).size} артистів</div></div></div>
+ <input id="q" class="search" placeholder="${L().search}" value="${esc(query)}" oninput="query=this.value;renderList()">
+ <div class="chips">${[["all","Всі"],["fav",L().fav],["legend","LEGENDARY"]].map(([f,n])=>`<button class="chip ${filter===f?'on':''}" onclick="filter='${f}';render()">${n}</button>`).join("")}
+ <button class="chip" onclick="sortBy=sortBy==='plays'?'title':sortBy==='title'?'energy':'plays';render()">Сорт: ${sortBy==="plays"?"прослуховування":sortBy==="title"?"назва":"енергія"}</button>
+ <button class="chip" onclick="go('pack')">${L().pack}</button></div>
+ <div id="wallWrap"><div class="wall">${list.map((t,i)=>sticker(t,rots[i%12])).join("")||'<p class="sub">Нічого не знайдено</p>'}</div></div>
+ <div class="secT">Артисти <span>натисни, щоб відкрити</span></div>
+ <div class="chips">${[...new Set(TRACKS.map(t=>t.artist))].map(a=>`<button class="chip" onclick="artistName='${a.replace(/'/g,"\\'")}';go('artist')">${esc(a)}</button>`).join("")}</div>`}
+function renderList(){const w=$("#wallWrap");if(!w)return;const keep=query;render();const q=$("#q");q.focus();q.setSelectionRange(keep.length,keep.length)}
+function vPack(){const got=TRACKS.filter(t=>t.plays>=10).length;
+ return `<div class="toprow"><button class="iconBtn" onclick="go('collection')">${I.back}</button><b style="letter-spacing:2px">ФОЛЬГОВИЙ ПАК</b><span style="width:44px;height:44px">${I.smiley}</span></div>
+ <div class="packHero" style="margin-top:18px"><div style="flex:1"><h1 class="big">FOIL<br><span class="lime">PACK</span></h1>
+ <div class="hand">відкрити →</div><p class="sub">Новий дроп<br>Серія 04 · Київ</p><span class="badge">HOLO FOIL</span></div>
+ <div class="foilPack"><div class="shine"></div><div style="text-align:center"><b>STIKR</b><div style="width:64px;margin:6px auto">${I.smiley}</div><small><b>FOIL PACK</b><br>12 НАЛІПОК · 1 ЛЕГЕНДАРНА</small></div></div></div>
+ <div class="secT">Прогрес колекції <span style="color:var(--lime);font-size:20px">${got}/12</span></div>
+ <div class="progress"><i style="width:${got/12*100}%"></i></div>
+ <p class="sub">Зібрано ${got} з 12 · Ще ${12-got} до повної серії</p>
+ <div class="packGrid">${TRACKS.map(t=>t.plays>=10?`<button class="stk lvl${level(t.plays)}" onclick="openTrack(${t.id})"><img src="${art(t)}">${contour(level(t.plays))}<div class="ttl">${esc(t.title)}</div><span class="badge ${t.plays>=100?'gold':''}">${lvlName[level(t.plays)]}</span></button>`:`<div class="slot">?</div>`).join("")}</div>
+ <button class="limeBtn" style="width:100%;margin-top:22px" onclick="openPack()">ВІДКРИТИ ПАК · 1 пак · 12 наліпок</button>`}
+function openPack(){const t=TRACKS.find(x=>x.plays<10)||TRACKS[0];t.plays+=10;S.plays[t.id]=t.plays;save();toast("Випала наліпка: "+t.title+" · "+lvlName[level(t.plays)]);render()}
+function vPlaylists(){
+ if(openPl){const p=S.playlists.find(x=>x.id===openPl);if(p)return `<div class="toprow"><button class="iconBtn" onclick="openPl=null;render()">${I.back}</button>
+  <button class="ghostBtn" onclick="renamePl('${p.id}')">Перейменувати</button></div>
+  <h1 class="big">${esc(p.name)}</h1><p class="sub">${p.ids.length} треків</p>
+  <button class="limeBtn" onclick="playQueue(${JSON.stringify(p.ids)},${p.ids[0]||1})">${L().listen}</button>
+  <div style="margin-top:16px">${p.ids.map(id=>trackRow(byId(id))).join("")||'<p class="sub">Порожньо</p>'}</div>
+  <button class="ghostBtn" style="margin-top:18px;color:#ff8a8a" onclick="delPl('${p.id}')">Видалити плейлист</button>`}
+ const smart=[["Нічний драйв",2,"The Weeknd · SHUMEI"],["Український вайб",3,"KALUSH · KAZKA"],["Для бігу",9,"DOROFEEVA · ALYONA"]];
+ return `<div class="toprow"><h1 class="big" style="margin:0">${L().pl} <span style="display:inline-block;width:38px;vertical-align:middle">${I.smiley}</span></h1>
+ <button class="iconBtn" onclick="newPl()" style="font-size:26px;font-weight:900">+</button></div>
+ <div class="chips" style="margin-top:14px">${["Всі","Для бігу","Нічний драйв","Український вайб","Фокус"].map((c,i)=>`<button class="chip ${i===0?'on':''}" onclick="toast('${c}')">${c}</button>`).join("")}</div>
+ <div class="secT">Смарт-плейлисти</div>
+ <div class="plCards">${smart.map(([n,id,who],i)=>`<button class="plCard" onclick="openPl='${S.playlists[i].id}';render()"><img src="${art(byId(id))}"><b>${n}</b><span>${who}<br>${S.playlists[i].ids.length} треків</span></button>`).join("")}</div>
+ <div class="secT">Мої плейлисти</div>
+ ${S.playlists.map(p=>`<div class="row"><button style="display:flex;gap:12px;align-items:center;flex:1;text-align:left" onclick="openPl='${p.id}';render()">
+  <img src="${art(byId(p.ids[0]||1))}"><span class="grow"><span class="t" style="display:block">${esc(p.name)}</span><span class="a">${p.ids.length} треків</span></span></button>
+  <button class="playBtn" onclick="playQueue(${JSON.stringify(p.ids)},${p.ids[0]||1})">${I.play}</button></div>`).join("")}
+ <div class="hand" style="text-align:right;margin:14px 6px 6px">тобто всі твої наліпки тут</div>
+ <button class="favCard" onclick="filter='fav';go('collection')"><span class="playBtn">${I.heart.replace('#c6ff4a','#000')}</span>
+ <span style="flex:1"><b style="font-size:19px">${L().fav}</b><br><span class="sub">${TRACKS.filter(t=>t.fav).length} треків · Оновлено сьогодні</span></span><b>›</b></button>`}
+function newPl(){const n=prompt("Назва плейлиста","Мій плейлист");if(!n)return;S.playlists.push({id:"p"+Date.now(),name:n,ids:[curId]});save();render();toast("Плейлист створено")}
+function renamePl(id){const p=S.playlists.find(x=>x.id===id),n=prompt("Нова назва",p.name);if(n){p.name=n;save();render()}}
+function delPl(id){S.playlists=S.playlists.filter(x=>x.id!==id);save();openPl=null;render();toast("Видалено")}
+function vArtist(){const list=TRACKS.filter(t=>t.artist===artistName);const top=list[0]||TRACKS[0];
+ return `<div class="toprow"><button class="iconBtn" onclick="go('collection')">${I.back}</button><button class="iconBtn" onclick="toast('Посилання скопійовано (демо)')">${I.dots}</button></div>
+ <div style="text-align:center;color:var(--mut);letter-spacing:4px;font-weight:800;margin-top:8px">THE</div>
+ <h1 class="big" style="text-align:center;font-size:58px;margin:0">${esc(artistName.toUpperCase())}</h1>
+ <p class="sub" style="text-align:right">48,2 млн<br>слухачів щомісяця</p>
+ <button class="limeBtn" onclick="playQueue(${JSON.stringify(list.map(t=>t.id))},${top.id})">${L().listen}</button>
+ <span class="hand" style="margin-left:14px">наліпки артиста</span>
+ <div class="wall" style="margin-top:20px">${list.map((t,i)=>sticker(t,[-4,3,-2][i%3])).join("")}</div>
+ <div class="secT">Треки <span>Показати всі ›</span></div>${list.map(t=>trackRow(t)).join("")}
+ <div class="secT" style="color:var(--lime)">WISHLIST</div><b>Вже немає в колекції</b><p class="sub">Додай, коли з'явиться пак</p>
+ <div class="packGrid" style="grid-template-columns:1fr 1fr 1fr">${RECS.slice(0,3).map(r=>`<button class="slot" style="font-size:13px;padding:10px" onclick="addWish('${r[0].replace(/'/g,"\\'")}','${r[1].replace(/'/g,"\\'")}')">?<br>${esc(r[0])}</button>`).join("")}</div>`}
+function addWish(t,a){if(!S.wishlist.includes(t+" — "+a))S.wishlist.push(t+" — "+a);save();toast("Додано у вішліст: "+t)}
+function vChart(){const list=[...TRACKS].sort((a,b)=>b.plays-a.plays).slice(0,10);const moves=["+2","-1","+5","0","NEW","-2","+3","-1","+1","NEW"];
+ return `<div class="toprow"><div class="logo sm">ST<i>I</i>KR</div><span class="sub">ТИЖДЕНЬ 42 / 2025</span></div>
+ <div class="paper" style="margin-top:26px"><div style="display:flex;justify-content:space-between;align-items:flex-start">
+ <div><div style="font-size:56px;font-weight:900;letter-spacing:-2px;line-height:.9">ЧАРТ</div><b>вуличний топ-10</b></div>
+ <span style="width:64px">${I.smiley}</span></div>
+ ${list.map((t,i)=>`<button class="chartRow" onclick="openTrack(${t.id})"><span class="n">${String(i+1).padStart(2,"0")}</span>
+  <span class="grow"><b>${esc(t.title)}</b><span>${esc(t.artist)} · ${t.plays} разів</span></span>
+  <b style="color:${moves[i]==='NEW'?'#6d7a1e':'#444'}">${moves[i]}</b></button>`).join("")}
+ <div style="text-align:center;font-weight:800;margin-top:14px">слухай · співай · клей</div>
+ <div style="height:34px;margin-top:10px;background:repeating-linear-gradient(90deg,#222 0 3px,transparent 3px 7px,#222 7px 9px,transparent 9px 14px)"></div>
+ <div style="text-align:center;font-size:10px;letter-spacing:3px">STIKR UA CHART</div></div>
+ <button class="limeBtn" style="width:100%;margin-top:22px" onclick="downloadCard('chart')">Поділитись чартом PNG</button>
+ <button class="ghostBtn" style="width:100%;margin-top:10px" onclick="go('wrapped')">Мій Wrapped</button>`}
+function vWrapped(){const top=[...TRACKS].sort((a,b)=>b.plays-a.plays)[0];const mins=TRACKS.reduce((s,t)=>s+t.plays*t.dur,0)/60|0;
+ return `<div class="toprow"><div class="logo sm">ST<i>I</i>KR</div><b style="color:var(--lime);font-size:30px">2025</b></div>
+ <h1 class="big" style="font-size:62px">ТВІЙ<br><span class="lime">WRAPPED</span></h1><div style="font-size:28px;font-weight:800">рік у музиці</div>
+ <div class="wrapGrid"><div class="wrapCard"><small>Хвилин</small><div class="num">${mins.toLocaleString("uk")}</div><span class="sub">слухав музику</span></div>
+ <div class="wrapCard"><small>Топ трек</small><img src="${art(top)}"><b>${esc(top.title)}</b><br><span class="sub">${esc(top.artist)} · ${top.plays} разів</span></div>
+ <div class="wrapCard"><small>Топ артист</small><div style="width:44px;margin:10px 0">${I.crown}</div><b style="font-size:20px">${esc(top.artist)}</b><br><span class="sub">42 години разом</span></div></div>
+ <div class="card" style="display:flex;gap:14px;align-items:center"><span class="badge gold">LEGENDARY</span>
+ <b>Ти в топ 5% слухачів STIKR</b><span style="width:52px;margin-left:auto">${I.smiley}</span></div>
+ <button class="limeBtn" style="width:100%" onclick="downloadCard('wrapped')">Поділитись</button>
+ <p class="sub" style="text-align:center">@your.stikr · STIKR WRAPPED 2025 · DEMO</p>`}
+function vRecs(){return `<div class="toprow"><div class="logo sm">ST<i>I</i>KR <span class="demoBadge">DEMO</span></div><span style="width:44px">${I.smiley}</span></div>
+ <h1 class="big">Варто<br><span class="lime">додати:</span></h1><p class="sub">Підібрано для вас на основі смаку · тільки назва й артист</p>
+ <input class="search" placeholder="${L().search}" oninput="toast('Пошук у демо: '+this.value)">
+ ${RECS.map((r,i)=>{const fake={id:100+i,title:r[0],artist:r[1],hue:i*57+20,energy:.6};return `<div class="row">
+  <img src="${art(fake)}"><span class="grow"><span class="t" style="display:block">${esc(r[0])}</span><span class="a">${esc(r[1])}</span></span>
+  <span class="meta">${fmt(r[2])}</span>
+  <button class="heart ${S.wishlist.includes(r[0]+' — '+r[1])?'on':''}" onclick="addWish('${r[0].replace(/'/g,"\\'")}','${r[1].replace(/'/g,"\\'")}');render()">${I.heart}</button>
+  <button class="heart" style="font-size:26px;font-weight:900" onclick="addWish('${r[0].replace(/'/g,"\\'")}','${r[1].replace(/'/g,"\\'")}');render()">+</button></div>`}).join("")}
+ <div class="secT">Вішліст <span>${S.wishlist.length}</span></div>
+ ${S.wishlist.map(w=>`<div class="row"><span class="grow"><b>${esc(w)}</b></span><button class="ghostBtn" onclick="S.wishlist=S.wishlist.filter(x=>x!=='${w.replace(/'/g,"\\'")}');save();render()">Прибрати</button></div>`).join("")||'<p class="sub">Порожньо — тисни серце вище</p>'}
+ <div class="promo"><div style="font-size:30px;font-weight:900">+</div><b>МІСЦЕ ДЛЯ ПРОМО</b>
+ <p class="sub">Тут може бути ваш реліз або подія</p>
+ <button class="limeBtn" onclick="toast('Промо-слот вільний (демо)')">Зарезервувати слот →</button></div>`}
+function vModes(){return `<div class="sub" style="color:var(--lime);font-weight:900;letter-spacing:2px">РЕЖИМИ</div>
+ <h1 class="big">ОБЕРИ<br><span class="lime">СВІЙ РИТМ</span></h1><p class="sub">Режими під настрій та ситуацію</p>
+ <div class="card"><div style="display:flex;gap:14px;align-items:center"><span style="width:44px">${I.moon}</span>
+ <span style="flex:1"><b style="font-size:19px">Таймер сну</b><br><span class="sub">Автопауза із затуханням</span></span>
+ <b>${S.sleep?S.sleep+" хв":"Вимк."}</b></div>
+ <div class="chips" style="margin-top:12px">${[0,15,30,45,60].map(m=>`<button class="chip ${S.sleep===m?'on':''}" onclick="setSleep(${m})">${m?m+" хв":"Вимк"}</button>`).join("")}</div></div>
+ <div class="modeGrid">
+ <button class="modeCard" onclick="playEnergy(.8)">${I.run}<b>ТРЕНУВАННЯ</b><span>Енергійний плейлист →</span></button>
+ <button class="modeCard" onclick="driveMode()">${I.car}<b>В ДОРОЗІ</b><span>Великі кнопки, мінімум руху →</span></button></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
+ <span><b style="font-size:19px">DJ CROSSFADE</b><br><span class="sub">Плавний перехід між треками</span></span>
+ <button class="switch ${S.dj?'on':''}" onclick="S.dj=!S.dj;save();render()"><i></i></button></div>
+ <svg viewBox="0 0 320 60" style="width:100%;margin:12px 0"><path d="M0 30 Q30 2 60 30 T120 30 T180 30 T240 30 T320 30" fill="none" stroke="#c6ff4a" stroke-width="3"/><path d="M0 38 Q40 58 80 38 T160 38 T240 38 T320 38" fill="none" stroke="#4a5a22" stroke-width="3"/></svg>
+ <input type="range" min="2" max="12" step="1" value="${S.djSec}" oninput="S.djSec=+this.value;save();document.getElementById('djVal').textContent=this.value+' сек'">
+ <div style="display:flex;justify-content:space-between" class="sub"><span>2 сек</span><b id="djVal" style="color:var(--lime)">${S.djSec} сек</b><span>12 сек</span></div>
+ <p class="sub" style="text-align:center">Для безшовних міксів</p></div>
+ <div class="card"><b>Енергія настрою</b><p class="sub">Спокій ←→ Драйв</p>
+ <input type="range" min="0" max="100" value="${S.energy*100}" oninput="S.energy=this.value/100;save()">
+ <button class="limeBtn" style="width:100%" onclick="playEnergy(S.energy)">Слухати під енергію</button></div>`}
+function setSleep(m){S.sleep=m;save();clearTimeout(window._sleepT);
+ if(m){window._sleepT=setTimeout(()=>{fadeOutPause()},m*60000);toast("Таймер сну: "+m+" хв")}render()}
+function playEnergy(e){const list=[...TRACKS].sort((a,b)=>Math.abs(a.energy-e)-Math.abs(b.energy-e)).slice(0,6);
+ playQueue(list.map(t=>t.id),list[0].id);toast("Плейлист під енергію готовий")}
+function driveMode(){openPlayer();toast("Режим дороги: великі кнопки в плеєрі")}
+function vMusician(){const demos=[["night_drive_demo_03","12 травня · 3:24",1],["skhema_v2_ref","10 травня · 2:47",5],["kusok_pisni_idea","8 травня · 1:58",7]];
+ return `<div class="toprow"><div class="logo sm">ST<i>I</i>KR</div><span class="badge">MUSICIAN MODE</span></div>
+ <h1 class="big">МУЗИКАНТ<br><span class="lime">РЕЖИМ</span></h1><p class="sub">Демо, версії та нотатки до треків</p>
+ <div class="secT">ДЕМО <span>Всі (4) →</span></div>
+ ${demos.map(d=>`<div class="row"><svg viewBox="0 0 60 24" style="width:52px"><path d="M2 12h4l3-8 4 16 4-12 3 6h6l3-9 4 15 4-7h19" fill="none" stroke="#c6ff4a" stroke-width="2"/></svg>
+ <span class="grow"><b>${d[0]}</b><br><span class="a">${d[1]}</span></span>
+ <button class="playBtn" onclick="openTrack(${d[2]})">${I.play}</button>
+ <button class="heart" onclick="toast('Меню демо (демо)')">${I.dots}</button></div>`).join("")}
+ <div class="secT">ВЕРСІЇ ТРЕКУ <span>night_drive</span></div>
+ <div class="plCards">${[["V1","Чернетка","10.05",1],["V2","Мікс","11.05",5],["V3","Майстер","12.05",2]].map(v=>`<button class="plCard" onclick="openTrack(${v[3]})"><img src="${art(byId(v[3]))}"><b>${v[0]} · ${v[1]}</b><span>${v[2]}</span></button>`).join("")}</div>
+ <div class="secT">НОТАТКИ ЗА ТАЙМКОДОМ</div>
+ ${S.notes.map((n,i)=>`<div class="row"><b style="color:var(--lime)">${fmt(n.t)}</b><span class="grow">${esc(n.text)}</span>
+ <button class="ghostBtn" onclick="seekTo(${n.t});openPlayer()">До місця</button>
+ <button class="heart" onclick="S.notes.splice(${i},1);save();render()">×</button></div>`).join("")}
+ <button class="ghostBtn" style="margin-top:12px" onclick="addNote()">+ Додати нотатку на ${fmt(pos())}</button>
+ <div class="card" style="display:flex;gap:16px;align-items:center;margin-top:20px">
+ <img src="${art(byId(1))}" style="width:96px;height:96px;object-fit:cover;border:5px solid #fff;border-radius:12px;transform:rotate(-4deg)">
+ <span><small style="color:var(--lime);font-weight:900;letter-spacing:2px">SHOWCASE</small>
+ <b style="font-size:30px;display:block">night_drive</b><span class="sub">Реліз 24.05 · 3 треки</span><br>
+ <button class="limeBtn" style="margin-top:10px;padding:10px 18px" onclick="downloadCard('wrapped')">Поділитись</button></span></div>`}
+function addNote(){const t=prompt("Нотатка на "+fmt(pos()));if(t){S.notes.push({t:Math.floor(pos()),text:t});save();render()}}
+function vMore(){const t=byId(curId);return `<h1 class="big">БІЛЬШЕ</h1><div class="hand" style="font-size:18px">НАЛАШТУВАННЯ</div>
+ <div class="menuGrid">
+ <button onclick="go('recs')">${L().recs}<span>назва + артист, вішліст</span></button>
+ <button onclick="go('modes')">${L().modes}<span>сон · тренування · дорога · DJ</span></button>
+ <button onclick="go('musician')">${L().musician}<span>демо · версії · нотатки</span></button>
+ <button onclick="go('wrapped')">${L().wrapped}<span>рік у музиці</span></button>
+ <button onclick="go('pack')">${L().pack}<span>колекція наліпок</span></button>
+ <button onclick="go('artist')">${esc(artistName)}<span>сторінка артиста</span></button></div>
+ <div class="secT">МОВА ІНТЕРФЕЙСУ</div>
+ <div class="langRow">${["en","uk","ru","es"].map(l=>`<button class="${S.lang===l?'on':''}" onclick="S.lang='${l}';save();render()">${l.toUpperCase()}</button>`).join("")}</div>
+ <div class="secT">ЕНЕРГІЯ НАСТРОЮ</div>
+ <input type="range" min="0" max="100" value="${S.energy*100}" oninput="S.energy=this.value/100;save()">
+ <div style="display:flex;justify-content:space-between" class="sub"><span>Спокій</span><b style="color:var(--lime)">Збалансований</b><span>Драйв</span></div>
+ <div class="secT">ВІДЖЕТИ <span>preview</span></div>
+ <div class="widgetPrev"><div class="wPrev"><b>${esc(t.title)}</b><br><span class="sub">${esc(t.artist)}</span>
+ <svg viewBox="0 0 200 40" style="width:100%;margin:16px 0"><path d="M0 20h12l6-14 8 28 8-20 6 10h16l6-16 8 30 8-18h110" fill="none" stroke="#c6ff4a" stroke-width="3"/></svg>
+ <button class="playBtn" onclick="togglePlay()">${playing?I.pause:I.play}</button>
+ <div class="sub" style="margin-top:10px">STIKR WIDGET · DEMO</div></div>
+ <div class="lockPrev"><div style="font-size:44px;font-weight:900">9:41</div><div class="sub">Вівторок, 13 травня</div>
+ <div class="card" style="text-align:left;margin-top:22px;padding:10px"><b>${esc(t.title)}</b><br><span class="sub">${esc(t.artist)}</span></div>
+ <div class="sub">LOCK SCREEN · DEMO</div></div></div>
+ <div class="card" style="display:flex;gap:14px;align-items:center"><span style="width:52px">${I.smiley}</span>
+ <span style="flex:1"><small style="letter-spacing:2px;color:var(--mut)">LISTEN TOGETHER · DEMO</small><br><b>Слухайте разом</b><br>
+ <span class="sub">Синхронізуйте відтворення з друзями</span></span>
+ <button class="limeBtn" onclick="toast('Сесія створена (демо, без сервера)')">Почати сесію</button></div>
+ <div class="row"><span class="grow"><b>Допомога та підтримка</b></span><b>›</b></div>
+ <div class="row"><span class="grow"><b>Про STIKR</b></span><span class="sub">DEMO v1.0 ›</span></div>
+ <button class="ghostBtn" style="margin-top:16px" onclick="if(confirm('Скинути демо-дані?')){localStorage.removeItem('stikr-demo-v1');location.reload()}">Скинути демо</button>`}
+function render(){const views={collection:vCollection,pack:vPack,playlists:vPlaylists,artist:vArtist,chart:vChart,wrapped:vWrapped,recs:vRecs,modes:vModes,musician:vMusician,more:vMore};
+ $("#app").innerHTML=`<section class="view on">${(views[view]||vCollection)()}</section>`;navHTML();renderMini();renderPlayer()}
+/* --- Синтезований звук демо: кожен трек має свій темп, тональність і патерн --- */
+let AC=null,master=null,playing=false,startedAt=0,offset=84,schedTimer=null,nextNote=0,step=0,shuffle=false,repeat=false;
+function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;master.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
+function pos(){const t=byId(curId);let p=playing?offset+(AC.currentTime-startedAt):offset;return Math.min(p,t.dur)}
+function note(freq,time,dur,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=freq;
+ g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+.02);g.gain.exponentialRampToValueAtTime(.001,time+dur);
+ o.connect(g);g.connect(master);o.start(time);o.stop(time+dur+.05)}
+function kick(time){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,time);
+ o.frequency.exponentialRampToValueAtTime(45,time+.16);g.gain.setValueAtTime(.5,time);g.gain.exponentialRampToValueAtTime(.001,time+.2);
+ o.connect(g);g.connect(master);o.start(time);o.stop(time+.22)}
+function hat(time){const b=AC.createBuffer(1,2205,44100),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type="highpass";f.frequency.value=7000;
+ g.gain.value=.12;s.connect(f);f.connect(g);g.connect(master);s.start(time)}
+function schedule(){const t=byId(curId),spb=60/t.bpm/2,scale=[0,3,5,7,10,12,15,12];
+ while(nextNote<AC.currentTime+.35){const s=step%16,bar=(step/16|0)%4;
+  if(s%4===0)kick(nextNote);if(s%2===1)hat(nextNote);
+  if(s%8===0)note(t.root/2,nextNote,spb*7,"sine",.32);
+  const mel=[0,2,4,3,5,4,2,1][(s/2|0)%8]+(bar===3?2:0);
+  if(s%2===0)note(t.root*2*Math.pow(2,scale[mel%8]/12),nextNote,spb*1.8,"triangle",.16);
+  if(s===0)note(t.root*4,nextNote,spb*8,"sine",.05);
+  nextNote+=spb;step++}}
+function startAudio(){audio();master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(.8,AC.currentTime);
+ startedAt=AC.currentTime;nextNote=AC.currentTime+.06;step=Math.floor(offset/(60/byId(curId).bpm/2));
+ clearInterval(schedTimer);schedTimer=setInterval(schedule,90);schedule();playing=true}
+function pauseAudio(){offset=pos();playing=false;clearInterval(schedTimer)}
+function fadeOutPause(){if(!AC||!playing)return;master.gain.linearRampToValueAtTime(0,AC.currentTime+4);
+ setTimeout(()=>{pauseAudio();renderMini();renderPlayer()},4100);toast("Таймер сну: затухання")}
+function playQueue(ids,id){queue=ids.length?ids:TRACKS.map(t=>t.id);curId=id||queue[0];offset=0;countPlay();startAudio();render()}
+function countPlay(){const t=byId(curId);t.plays++;S.plays[t.id]=t.plays;save()}
+function openTrack(id){if(curId!==id||!playing){curId=id;offset=0;countPlay();startAudio()}openPlayer();renderMini()}
+function togglePlay(){if(playing)pauseAudio();else startAudio();renderMini();renderPlayer();if(view==="more")render()}
+function stepTrack(d){let i=queue.indexOf(curId);if(i<0)i=0;
+ let n=shuffle?queue[Math.random()*queue.length|0]:queue[(i+d+queue.length)%queue.length];
+ const fade=S.dj?Math.min(S.djSec,6):0;
+ const goNext=()=>{curId=n;offset=0;countPlay();startAudio();render();renderPlayer()};
+ if(playing&&fade&&AC){master.gain.cancelScheduledValues(AC.currentTime);
+  master.gain.setValueAtTime(master.gain.value,AC.currentTime);
+  master.gain.linearRampToValueAtTime(.05,AC.currentTime+fade/2);
+  setTimeout(goNext,fade*500)}else goNext()}
+function seekTo(sec){offset=Math.max(0,Math.min(sec,byId(curId).dur-1));if(playing)startAudio();tickUI(true)}
+function toggleFav(id){const t=byId(id);t.fav=t.fav?0:1;S.favs[id]=t.fav;save();render();renderPlayer()}
+function renderMini(){const t=byId(curId);$("#mini").innerHTML=`
+ <button style="display:flex;gap:11px;align-items:center;flex:1;min-width:0;text-align:left" onclick="openPlayer()">
+ <img src="${art(t)}"><span class="grow"><b>${esc(t.title)}</b><span>${esc(t.artist)} · <span id="miniTime">${fmt(pos())} / ${fmt(t.dur)}</span></span></span></button>
+ <button class="heart" onclick="stepTrack(-1)">${I.prev}</button>
+ <button class="playBtn" onclick="togglePlay()">${playing?I.pause:I.play}</button>
+ <button class="heart" onclick="stepTrack(1)">${I.next}</button>
+ <div id="miniBar"><i id="miniFill"></i></div>`;tickUI(true)}
+function waveBars(t){let rnd=t.id*7919;const R=()=>{rnd=(rnd*9301+49297)%233280;return rnd/233280};
+ return Array.from({length:56},()=>`<i style="height:${10+R()*42}px"></i>`).join("")}
+function renderPlayer(){const t=byId(curId),l=level(t.plays),next=[10,25,50,100,100][l];
+ $("#player").innerHTML=`<div class="toprow"><button class="iconBtn" onclick="closePlayer()">${I.down}</button>
+ <div class="logo sm">ST<i>I</i>KR <span class="demoBadge">DEMO</span></div>
+ <button class="iconBtn" onclick="trackMenu(${t.id})">${I.dots}</button></div>
+ <div class="pCoverWrap"><div class="glow" style="background:hsl(${t.hue},80%,45%)"></div>
+ <div class="pCover"><img src="${art(t)}">${contour(l)}</div>${doodle(l)}</div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div id="pTitle">${esc(t.title)}</div>
+ <button id="pArtist" onclick="artistName='${t.artist.replace(/'/g,"\\'")}';closePlayer();go('artist')">${esc(t.artist)}</button></div>
+ <button class="heart ${t.fav?'on':''}" onclick="toggleFav(${t.id})">${I.heart}</button></div>
+ <div class="levelStrip"><div class="levelBox"><b>${t.plays}</b><span>ПРОСЛУХОВУВАНЬ</span></div>
+ <div style="flex:1"><div class="sub">${l>=4?"Максимальний рівень":"Рівень "+l+" → "+(l+1)+" · ще "+(next-t.plays)+" до "+lvlName[l+1]}</div>
+ <div class="progress" style="margin-top:7px"><i style="width:${Math.min(100,t.plays/next*100)}%"></i></div></div>
+ <span class="badge ${l>=4?'gold':''}">${lvlName[l]} </span></div>
+ <div class="kPreview" id="kPreview"></div>
+ <div id="wave">${waveBars(t)}</div>
+ <div class="times"><span id="tCur">${fmt(pos())}</span><span id="tLeft">-${fmt(t.dur-pos())}</span></div>
+ <div class="controls"><button onclick="shuffle=!shuffle;toast(shuffle?'Перемішування увімкнено':'Перемішування вимкнено')">${I.shuffle}</button>
+ <button onclick="stepTrack(-1)">${I.prev}</button>
+ <button class="mainPlay" onclick="togglePlay()">${playing?I.pause:I.play}</button>
+ <button onclick="stepTrack(1)">${I.next}</button>
+ <button onclick="repeat=!repeat;toast(repeat?'Повтор треку':'Повтор вимкнено')">${I.repeat}</button></div>
+ <button class="kBtn" onclick="openKaraoke()">${L().karaoke} ›</button>`;
+ const w=$("#wave");let scrub=false;
+ const seekEv=e=>{const r=w.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX);
+  seekTo(Math.max(0,Math.min(1,(x-r.left)/r.width))*t.dur)};
+ w.addEventListener("pointerdown",e=>{scrub=true;w.setPointerCapture(e.pointerId);seekEv(e)});
+ w.addEventListener("pointermove",e=>{if(scrub)seekEv(e)});
+ w.addEventListener("pointerup",()=>scrub=false);
+ tickUI(true)}
+function openPlayer(){$("#player").classList.add("on");renderPlayer()}
+function closePlayer(){$("#player").classList.remove("on");render()}
+let kFollow=true,kTouchY=0;
+function openKaraoke(){const t=byId(curId);kFollow=true;
+ $("#karaoke").innerHTML=`<div class="toprow"><button class="iconBtn" onclick="closeKaraoke()">${I.back}</button>
+ <b style="font-size:19px">${L().karaoke}</b><button class="iconBtn" onclick="trackMenu(${t.id})">${I.dots}</button></div>
+ <div class="row" style="border:0"><img src="${art(t)}"><span class="grow"><b style="display:block">${esc(t.title)}</b>
+ <span class="a">${esc(t.artist)}</span></span><span class="meta" id="kTime">${fmt(pos())} / ${fmt(t.dur)}</span></div>
+ <div class="progress"><i id="kProg"></i></div>
+ <div id="kLines" style="padding:26px 0 130px">${t.lyrics.map((ln,i)=>`<button class="kLine" data-i="${i}" onclick="kTap(${i})">${esc(ln.uk)}<span class="tr">${esc(ln.en)} · переклад</span></button>`).join("")}</div>
+ <button id="kFollowBtn" class="limeBtn" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));display:none;z-index:55" onclick="kFollow=true;this.style.display='none';tickUI(true)">До поточного рядка</button>
+ <div style="position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:452px;margin:0 auto;background:#181818;border:1px solid #2c2c2c;border-radius:20px;padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:54">
+ <img src="${art(t)}" style="width:44px;height:44px;border-radius:9px;object-fit:cover">
+ <span style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.title)}</b><span class="sub">${esc(t.artist)}</span></span>
+ <button class="heart" onclick="stepTrack(-1)">${I.prev}</button>
+ <button class="playBtn" style="background:#fff" onclick="togglePlay()">${playing?I.pause:I.play}</button>
+ <button class="heart" onclick="stepTrack(1)">${I.next}</button></div>`;
+ $("#karaoke").classList.add("on");
+ const box=$("#karaoke");
+ box.ontouchstart=e=>{kTouchY=e.touches[0].clientY};
+ box.ontouchmove=e=>{if(Math.abs(e.touches[0].clientY-kTouchY)>8){kFollow=false;const b=$("#kFollowBtn");if(b)b.style.display="block"}};
+ box.onwheel=()=>{kFollow=false;const b=$("#kFollowBtn");if(b)b.style.display="block"};
+ tickUI(true)}
+function kTap(i){const t=byId(curId);seekTo(t.lyrics[i].t);kFollow=true;const b=$("#kFollowBtn");if(b)b.style.display="none"}
+function closeKaraoke(){$("#karaoke").classList.remove("on")}
+function curLine(t,p){let idx=0;t.lyrics.forEach((ln,i)=>{if(p>=ln.t)idx=i});return idx}
+function tickUI(force){const t=byId(curId),p=pos();
+ const mf=$("#miniFill"),mt=$("#miniTime");if(mf)mf.style.width=(p/t.dur*100)+"%";if(mt)mt.textContent=fmt(p)+" / "+fmt(t.dur);
+ const tc=$("#tCur"),tl=$("#tLeft");if(tc)tc.textContent=fmt(p);if(tl)tl.textContent="-"+fmt(t.dur-p);
+ const bars=document.querySelectorAll("#wave i");const done=Math.floor(p/t.dur*bars.length);
+ bars.forEach((b,i)=>b.classList.toggle("done",i<=done));
+ const idx=curLine(t,p),kp=$("#kPreview");
+ if(kp)kp.innerHTML=[idx-1,idx,idx+1].map(i=>t.lyrics[i]?`<div class="${i===idx?'cur':''}">${esc(t.lyrics[i].uk)}</div>`:"").join("");
+ const kt=$("#kTime"),kpr=$("#kProg");if(kt)kt.textContent=fmt(p)+" / "+fmt(t.dur);if(kpr)kpr.style.width=(p/t.dur*100)+"%";
+ document.querySelectorAll(".kLine").forEach((el,i)=>{const was=el.classList.contains("cur");
+  el.classList.toggle("cur",i===idx);
+  if(i===idx&&!was&&kFollow&&$("#karaoke").classList.contains("on"))
+   el.scrollIntoView({block:"center",behavior:"smooth"})});
+ if(playing&&p>=t.dur-0.2){if(repeat){offset=0;startAudio()}else stepTrack(1)}}
+setInterval(()=>{if(playing)tickUI()},250);
+function trackMenu(id){const t=byId(id);
+ $("#sheetPanel").innerHTML=`<div class="row" style="border:0"><img src="${art(t)}"><span class="grow"><b style="display:block">${esc(t.title)}</b><span class="a">${esc(t.artist)} · ${t.plays} разів</span></span></div>
+ <button class="item" onclick="toggleFav(${id});closeSheet()">${t.fav?"Прибрати з улюбленого":"В улюблене"}</button>
+ ${S.playlists.map(p=>`<button class="item" onclick="addToPl('${p.id}',${id})">Додати в «${esc(p.name)}»</button>`).join("")}
+ <button class="item" onclick="artistName='${t.artist.replace(/'/g,"\\'")}';closeSheet();closePlayer();go('artist')">Сторінка артиста</button>
+ <button class="item" onclick="S.artSeed[${id}]=(S.artSeed[${id}]||0)+1;save();closeSheet();render();toast('Обкладинку оновлено')">Оновити обкладинку</button>
+ <button class="item" onclick="closeSheet();openTrack(${id});openKaraoke()">Караоке</button>`;
+ $("#sheet").classList.add("on")}
+function addToPl(pid,id){const p=S.playlists.find(x=>x.id===pid);if(!p.ids.includes(id))p.ids.push(id);save();closeSheet();toast("Додано в «"+p.name+"»")}
+function closeSheet(){$("#sheet").classList.remove("on")}
+function downloadCard(kind){const c=document.createElement("canvas");c.width=900;c.height=1200;const x=c.getContext("2d");
+ x.fillStyle="#0a0a0a";x.fillRect(0,0,900,1200);
+ x.fillStyle="#fff";x.font="900 72px Arial";x.fillText("STIKR",60,110);
+ x.fillStyle="#c6ff4a";x.fillText(kind==="chart"?"ЧАРТ":"WRAPPED",60,200);
+ const list=[...TRACKS].sort((a,b)=>b.plays-a.plays).slice(0,10);
+ x.font="800 40px Arial";list.forEach((t,i)=>{x.fillStyle="#c6ff4a";x.fillText(String(i+1).padStart(2,"0"),60,300+i*82);
+  x.fillStyle="#fff";x.fillText(t.title,160,300+i*82);x.fillStyle="#9a9a92";x.font="600 28px Arial";
+  x.fillText(t.artist+" · "+t.plays+" разів",160,338+i*82);x.font="800 40px Arial"});
+ x.fillStyle="#9a9a92";x.font="700 26px Arial";x.fillText("слухай · співай · клей · DEMO",60,1140);
+ c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download="stikr-"+kind+".png";a.click();toast("PNG збережено")})}
+render();
+</script></body></html>

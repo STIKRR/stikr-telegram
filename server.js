@@ -665,6 +665,7 @@ const server = http.createServer(async (req, res) => {
     // Статика Mini App + PWA (/app)
     const file = p === '/' ? 'index.html'
       : (p === '/app' || p === '/app/') ? 'app/index.html'
+      : (p === '/demo' || p === '/demo/') ? 'demo/index.html'
       : p.slice(1);
     const full = path.join(ROOT, 'public', file);
     if (!full.startsWith(path.join(ROOT, 'public')) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
