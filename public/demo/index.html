@@ -48,10 +48,10 @@ h1.big .lime{color:var(--lime)}
 .homeSub{margin-top:10px;font-size:13.5px;color:#d8d8ce}
 .homeSub b{color:var(--lime)}
 .wall{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;margin:22px -4px 0;padding:0 2px}
-.stk{position:relative;background:#fff;padding:5px;border-radius:7px 11px 8px 12px/11px 8px 12px 7px;box-shadow:0 14px 28px rgba(0,0,0,.65);text-align:left;transition:transform .2s;margin-bottom:-16px}
+.stk{position:relative;background:#fff;padding:5px;border-radius:7px 11px 8px 12px/11px 8px 12px 7px;box-shadow:0 14px 28px rgba(0,0,0,.65);text-align:left;transition:transform .2s;margin-bottom:-12px}
 .stk:active{scale:.96}
-.stk img{width:100%;aspect-ratio:3/3.9;object-fit:cover;display:block;border-radius:4px;background:#111}
-.stk .plays{position:absolute;left:9px;bottom:9px;z-index:3;display:inline-flex;align-items:center;gap:5px;background:rgba(8,8,8,.88);color:#fff;font-size:11px;font-weight:800;padding:4px 9px 4px 7px;border-radius:7px;white-space:nowrap}
+.stk img{width:100%;aspect-ratio:3/3.45;object-fit:contain;object-position:center;display:block;border-radius:4px;background:radial-gradient(120% 120% at 50% 40%,#262626,#0d0d0d)}
+.stk .plays{position:absolute;left:9px;bottom:11px;z-index:10;display:inline-flex;align-items:center;gap:5px;background:rgba(8,8,8,.88);color:#fff;font-size:11px;font-weight:800;padding:4px 9px 4px 7px;border-radius:7px;white-space:nowrap}
 .stk .plays:before{content:"";border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .contour{position:absolute;inset:-6px;pointer-events:none;z-index:2}
 .contour path{fill:none;stroke:var(--lime);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:7 4;animation:breathe 3s ease-in-out infinite}
@@ -65,7 +65,7 @@ h1.big .lime{color:var(--lime)}
 .searchOverlay .search{margin:0 0 10px}
 /* --- rows / cards --- */
 .row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #1e1e1e;width:100%;text-align:left;min-height:64px}
-.row img{width:54px;height:54px;border-radius:9px;object-fit:cover;background:#111;border:2.5px solid #fff;flex:none;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.row img{width:54px;height:54px;border-radius:9px;object-fit:contain;background:#161616;background:#111;border:2.5px solid #fff;flex:none;box-shadow:0 6px 14px rgba(0,0,0,.5)}
 .row .grow{flex:1;min-width:0}.row .t{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .a{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .meta{color:var(--mut);font-size:12.5px;text-align:right;flex:none;white-space:nowrap}
@@ -92,7 +92,7 @@ h1.big .lime{color:var(--lime)}
 .segProg i.on{background:var(--lime)}
 .packGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px;margin-top:16px}
 .packItem{position:relative;text-align:center}
-.packItem img{width:100%;aspect-ratio:3/3.7;object-fit:cover;border:3.5px solid #fff;border-radius:9px;display:block;box-shadow:0 10px 20px rgba(0,0,0,.55)}
+.packItem img{width:100%;aspect-ratio:3/3.45;object-fit:contain;background:radial-gradient(120% 120% at 50% 40%,#262626,#0d0d0d);border:3.5px solid #fff;border-radius:9px;display:block;box-shadow:0 10px 20px rgba(0,0,0,.55)}
 .packItem .badge{position:relative;z-index:2;margin-top:-11px}
 .slot{border:1.5px dashed #3d3d3d;border-radius:10px;aspect-ratio:3/3.7;display:grid;place-items:center;color:#777;font-weight:900;font-size:26px;position:relative;background:#101010}
 .slot small{position:absolute;bottom:8px;font-size:11px;letter-spacing:2px}
@@ -113,7 +113,7 @@ h1.big .lime{color:var(--lime)}
 .plCards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .plCard{text-align:left;position:relative;padding:0}
 .plCard .cov{position:relative;display:block}
-.plCard img{width:100%;aspect-ratio:3/3.6;object-fit:cover;border-radius:14px;border:2px solid #2c2c2c;display:block}
+.plCard img{width:100%;aspect-ratio:3/3.3;object-fit:contain;background:radial-gradient(120% 120% at 50% 40%,#262626,#0d0d0d);border-radius:14px;border:2px solid #2c2c2c;display:block}
 .plPlay{position:absolute;right:9px;bottom:9px;width:40px;height:40px;border-radius:50%;background:var(--lime);display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.5)}
 .plPlay svg{width:16px;height:16px}
 .plCard b{display:block;margin-top:9px;font-size:15px}
@@ -189,33 +189,33 @@ nav button.on:after{content:"";position:absolute;left:50%;transform:translateX(-
 /* --- overlays: player + karaoke --- */
 .overlay{position:fixed;inset:0;max-width:480px;margin:0 auto;background:radial-gradient(120% 55% at 50% 0%,#171717,#0a0a0a 60%);z-index:50;transform:translateY(102%);transition:transform .32s cubic-bezier(.3,.9,.3,1);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom))}
 .overlay.on{transform:none}
-#player{display:flex;flex-direction:column}
-.pCoverWrap{position:relative;width:min(88vw,378px);margin:16px auto 4px}
+#player{display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.pCoverWrap{position:relative;width:min(74vw,330px);margin:8px auto 2px;flex:none}
 .pCover{background:#fff;padding:9px;border-radius:16px 26px 18px 30px/26px 18px 30px 16px;box-shadow:0 34px 64px rgba(0,0,0,.7);position:relative;transform:rotate(-1deg)}
-.pCover img{width:100%;aspect-ratio:1/.94;object-fit:cover;display:block;border-radius:11px;background:#111}
+.pCover img{width:100%;aspect-ratio:1/1;object-fit:contain;display:block;border-radius:11px;background:radial-gradient(120% 120% at 50% 40%,#262626,#0d0d0d)}
 .pCoverWrap .pSmiley{position:absolute;right:-24px;bottom:26px;width:74px;height:74px;z-index:4;filter:drop-shadow(0 8px 16px rgba(0,0,0,.6))}
 .glow{position:absolute;inset:10%;border-radius:50%;filter:blur(52px);opacity:.5;z-index:-1;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.13);opacity:.78}}
-#pTitle{font-size:44px;font-weight:900;letter-spacing:-1px;margin:18px 0 0;line-height:1.02}
+#pTitle{font-size:36px;font-weight:900;letter-spacing:-1px;margin:10px 0 0;line-height:1.02}
 #pArtist{color:var(--lime);font-weight:800;letter-spacing:2.5px;text-transform:uppercase;font-size:14px;margin-top:7px;padding:0}
-.levelStrip{display:flex;gap:15px;align-items:center;margin:18px 0 6px}
+.levelStrip{display:flex;gap:15px;align-items:center;margin:10px 0 2px}
 .levelBox{border:1.5px solid #8a6d1f;border-radius:14px;padding:9px 14px;text-align:center;background:#171408;flex:none}
 .levelBox b{font-family:Anton,Oswald,sans-serif;font-weight:400;font-size:34px;color:var(--gold);display:block;line-height:1}
 .levelBox span{font-size:8.5px;letter-spacing:1.2px;color:var(--mut);font-weight:800}
 .progress{height:8px;background:#2a2a2a;border-radius:99px;overflow:hidden}
 .progress i{display:block;height:100%;background:var(--lime);border-radius:99px;transition:width .4s}
-.kPreview{text-align:center;color:#a9a9a0;min-height:82px;font-size:16px;line-height:1.65;display:flex;flex-direction:column;justify-content:center}
+.kPreview{text-align:center;color:#a9a9a0;min-height:64px;font-size:15px;line-height:1.5;display:flex;flex-direction:column;justify-content:center}
 .kPreview .cur{color:var(--lime);font-weight:800;font-size:18.5px;background:rgba(198,255,74,.12);border-radius:8px;padding:1px 10px;align-self:center}
-#wave{display:flex;align-items:center;gap:2.5px;height:62px;touch-action:none;cursor:pointer;margin:8px 0 3px}
+#wave{display:flex;align-items:center;gap:2.5px;height:44px;touch-action:none;cursor:pointer;margin:4px 0 2px;flex:none}
 #wave i{flex:1;background:#3d3d3d;border-radius:3px;min-height:5px;pointer-events:none}
 #wave i.done{background:var(--lime)}
 .times{display:flex;justify-content:space-between;color:var(--mut);font-size:12.5px}
-.controls{display:flex;align-items:center;justify-content:space-between;margin:12px 2px}
+.controls{display:flex;align-items:center;justify-content:space-between;margin:4px 2px}
 .controls button{width:54px;height:54px;display:grid;place-items:center}
 .controls svg{width:27px;height:27px}
-.controls .mainPlay{width:76px;height:76px}
+.controls .mainPlay{width:64px;height:64px}
 .controls .mainPlay svg{width:40px;height:40px}
-.kBtn{width:100%;border:1.5px solid #4a5a22;color:var(--lime);border-radius:99px;padding:16px;font-weight:900;min-height:56px;background:#111408;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px}
+.kBtn{width:100%;border:1.5px solid #4a5a22;color:var(--lime);border-radius:99px;padding:12px;font-weight:900;min-height:50px;margin-top:auto;flex:none;background:#111408;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px}
 .kBtn svg{width:21px;height:21px}
 .kHead{display:flex;align-items:center;justify-content:space-between}
 .kHead b{font-size:20px;border-bottom:3px solid var(--lime);padding-bottom:3px;border-radius:2px}
@@ -236,6 +236,7 @@ nav button.on:after{content:"";position:absolute;left:50%;transform:translateX(-
 .sheet .panel{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#181818;border-radius:26px 26px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));animation:up .28s}
 @keyframes up{from{transform:translateY(60px);opacity:.4}}
 .sheet .panel button.item{display:flex;width:100%;padding:16px 4px;font-weight:800;border-bottom:1px solid #262626;text-align:left;min-height:54px;align-items:center}
+@media (max-height:720px){.pCoverWrap{width:min(60vw,270px)}#pTitle{font-size:30px}.kPreview{min-height:48px;font-size:14px}.levelBox b{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="app"></main>
@@ -345,7 +346,7 @@ function vCollection(){
   <button class="chip" onclick="go('pack')">${L().pack}</button></div>
   <div class="chips" style="padding-bottom:0">${[...new Set(TRACKS.map(t=>t.artist))].map(a=>`<button class="chip" onclick="artistName='${a.replace(/'/g,"\\'")}';go('artist')">${esc(a)}</button>`).join("")}</div>
  </div></div>
- <div id="wallWrap"><div class="wall">${list.map((t,i)=>sticker(t,rots[i%12],(i%3)+1+(i>5?3:0),dys[i%12])).join("")||'<p class="sub">Нічого не знайдено</p>'}</div></div>
+ <div id="wallWrap"><div class="wall">${list.map((t,i)=>sticker(t,rots[i%12],40-i,dys[i%12])).join("")||'<p class="sub">Нічого не знайдено</p>'}</div></div>
  <div style="height:26px"></div>
  <button class="limeBtn" style="width:100%" onclick="go('pack')">FOIL PACK · відкрити пак</button>`}
 function renderList(){const w=$("#wallWrap");if(!w)return;const keep=query;render();const q=$("#q");if(q){q.focus();q.setSelectionRange(keep.length,keep.length)}}
@@ -643,7 +644,7 @@ function renderPlayer(){const t=byId(curId),l=level(t.plays),next=[10,25,50,100,
  <div style="flex:1;min-width:0"><div class="sub" style="font-size:13px">${l>=4?"РІВЕНЬ МАКС":"РІВЕНЬ "+(l+8)+" → "+(l+9)}<br>${xp.toLocaleString("uk")} / 3 000 XP</div>
  <div class="progress" style="margin-top:8px"><i style="width:${Math.min(100,t.plays/next*100)}%"></i></div></div>
  <span class="badge ${l>=4?'gold':''}" style="font-size:11px;padding:7px 11px">${lvlName[l]}</span></div>
- <div class="kPreview" id="kPreview"></div>
+ <div class="kPreview" id="kPreview" style="${t.id===1?'':'display:none'}"></div>
  <div id="wave">${waveBars(t)}</div>
  <div class="times"><span id="tCur">${fmt(pos())}</span><span id="tLeft">-${fmt(t.dur-pos())}</span></div>
  <div class="controls"><button onclick="shuffle=!shuffle;toast(shuffle?'Перемішування увімкнено':'Перемішування вимкнено')">${I.shuffle}</button>
@@ -695,7 +696,7 @@ function closeKaraoke(){$("#karaoke").classList.remove("on")}
 function curLine(t,p){let idx=0;t.lyrics.forEach((ln,i)=>{if(p>=ln.t)idx=i});return idx}
 function tickUI(force){const t=byId(curId),p=pos();
  const mf=$("#miniFill"),mt=$("#miniTime");if(mf)mf.style.width=(p/t.dur*100)+"%";if(mt)mt.textContent=fmt(p)+" / "+fmt(t.dur);
- const tc=$("#tCur"),tl=$("#tLeft");if(tc)tc.textContent=fmt(p);if(tl)tl.textContent="-"+fmt(t.dur-p);
+ const tc=$("#tCur"),tl=$("#tLeft");if(tc)tc.textContent=fmt(p);if(tl)tl.textContent="-"+fmt(Math.ceil(t.dur-p));
  const bars=document.querySelectorAll("#wave i");const done=Math.floor(p/t.dur*bars.length);
  bars.forEach((b,i)=>b.classList.toggle("done",i<=done));
  const idx=curLine(t,p),kp=$("#kPreview");
